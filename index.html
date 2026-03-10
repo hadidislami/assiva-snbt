@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>Assiva's SNBT Universe 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400;1,700&family=Playfair+Display:ital,wght@0,700;0,900;1,600&display=swap" rel="stylesheet"/>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{
+  --p1:#FFF0F5;--p2:#FFD6E8;--p3:#FFB3D1;--p4:#FF85B3;--p5:#FF5C9D;--p6:#E63E84;
+  --g1:#EDFAF1;--g2:#C8F0D6;--g3:#94E2B2;--g4:#5ECB8A;--g5:#34B26A;--g6:#1E8F4E;
+  --y1:#FFFBEB;--y2:#FEF3C7;--y3:#FDE68A;--y4:#FBBF24;
+  --w:#fff;--c1:#F8F8F8;--c2:#EEEEEE;--c3:#CCCCCC;--c5:#888;--c7:#444;--c9:#222;
+  --fm:'Nunito',sans-serif;--fd:'Playfair Display',serif;
+  --s1:0 2px 12px rgba(255,92,157,.12);--s2:0 4px 24px rgba(255,92,157,.18);--s3:0 8px 40px rgba(255,92,157,.25);
+  --r1:10px;--r2:16px;--r3:22px;--r4:30px;--rf:9999px;
+  --nh:68px;--hh:60px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;max-width:430px;margin:0 auto;min-height:100vh;overflow-x:hidden;font-family:var(--fm);background:var(--p1);color:var(--c9);-webkit-font-smoothing:antialiased}
+
+/* ══ SPLASH ══ */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:linear-gradient(160deg,#FFE4F1 0%,#FFF0F5 35%,#E8FAF0 70%,#F0FFF8 100%)}
+.sp-bg{position:absolute;inset:0;pointer-events:none}
+.sp-circle{position:absolute;border-radius:50%;filter:blur(40px);opacity:.6}
+.sp-c1{width:300px;height:300px;top:-80px;right:-60px;background:radial-gradient(circle,#FFB3D1,transparent 70%)}
+.sp-c2{width:250px;height:250px;bottom:-60px;left:-40px;background:radial-gradient(circle,#94E2B2,transparent 70%)}
+.sp-c3{width:180px;height:180px;top:40%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#FFD6E8,transparent 70%)}
+.sp-floaters{position:absolute;inset:0;pointer-events:none}
+.sp-f{position:absolute;font-size:22px;animation:floatUp var(--dur,4s) var(--del,0s) ease-in-out infinite}
+.sp-inner{text-align:center;position:relative;z-index:1;padding:20px}
+.sp-logo{width:90px;height:90px;margin:0 auto 20px;border-radius:50%;
+  background:linear-gradient(135deg,#FF85B3,#FF5C9D);
+  display:flex;align-items:center;justify-content:center;font-size:44px;
+  box-shadow:0 8px 32px rgba(255,92,157,.35),0 0 0 8px rgba(255,92,157,.1),0 0 0 16px rgba(255,92,157,.05);
+  animation:logoPop .8s cubic-bezier(.34,1.56,.64,1) both}
+.sp-title{font-family:var(--fd);font-size:38px;font-weight:900;line-height:1;color:var(--p6);margin-bottom:6px;
+  animation:fadeUp .7s .2s ease both}
+.sp-title span{color:var(--g5);font-style:italic}
+.sp-sub{font-size:15px;color:var(--c5);font-weight:600;margin-bottom:32px;animation:fadeUp .7s .35s ease both}
+.sp-dots{display:flex;gap:8px;justify-content:center;animation:fadeUp .7s .5s ease both}
+.sp-dot{width:8px;height:8px;border-radius:50%;background:var(--p3)}
+.sp-dot:nth-child(1){animation:dotBounce 1.2s .0s ease-in-out infinite}
+.sp-dot:nth-child(2){animation:dotBounce 1.2s .2s ease-in-out infinite}
+.sp-dot:nth-child(3){animation:dotBounce 1.2s .4s ease-in-out infinite;background:var(--g3)}
+
+/* ══ ONBOARDING ══ */
+#onboarding{position:fixed;inset:0;z-index:998;display:none;overflow:hidden;
+  background:linear-gradient(160deg,#FFE4F1,#FFF0F5 40%,#E8FAF0 80%,#F0FFF8)}
+.ob-bg{position:absolute;inset:0;pointer-events:none}
+.ob-blob{position:absolute;border-radius:50%;filter:blur(50px)}
+.ob-b1{width:280px;height:280px;top:-80px;right:-80px;background:rgba(255,133,179,.25)}
+.ob-b2{width:220px;height:220px;bottom:-60px;left:-60px;background:rgba(94,203,138,.2)}
+.ob-slides{display:flex;transition:transform .45s cubic-bezier(.4,0,.2,1);will-change:transform}
+.ob-slide{min-width:100vw;max-width:430px;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px;text-align:center;position:relative;z-index:1}
+.ob-emoji{font-size:80px;margin-bottom:20px;animation:obEmoji .6s cubic-bezier(.34,1.56,.64,1) both}
+.ob-img{width:200px;height:200px;margin:0 auto 20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:80px}
+.ob-img-0{background:linear-gradient(135deg,#FFE0EE,#FFD6E8)}
+.ob-img-1{background:linear-gradient(135deg,#E8FAF0,#C8F0D6)}
+.ob-img-2{background:linear-gradient(135deg,#FFF3B0,#FDE68A)}
+.ob-img-3{background:linear-gradient(135deg,#FFE0EE,#FFD6E8)}
+.ob-title{font-family:var(--fd);font-size:28px;font-weight:900;color:var(--p6);line-height:1.2;margin-bottom:12px}
+.ob-title em{color:var(--g5);font-style:italic}
+.ob-desc{font-size:15px;color:var(--c5);line-height:1.7;margin-bottom:40px;font-weight:600}
+.ob-dots{display:flex;gap:8px;justify-content:center;margin-bottom:32px}
+.ob-d{width:8px;height:8px;border-radius:4px;background:var(--p2);transition:all .3s ease}
+.ob-d.active{width:24px;background:var(--p5)}
+.ob-btn{width:100%;padding:16px;border-radius:var(--rf);border:none;
+  background:linear-gradient(135deg,var(--p4),var(--p6));color:white;
+  font-family:var(--fm);font-size:16px;font-weight:800;cursor:pointer;
+  box-shadow:0 6px 20px rgba(255,92,157,.35);transition:all .2s ease;letter-spacing:.3px}
+.ob-btn:active{transform:scale(.97)}
+.ob-skip{font-size:13px;color:var(--c3);font-weight:700;cursor:pointer;margin-top:14px;
+  text-decoration:underline;text-underline-offset:3px}
+
+/* ══ WELCOME / NAME INPUT ══ */
+#welcomeScreen{position:fixed;inset:0;z-index:997;display:none;overflow-y:auto;
+  background:linear-gradient(160deg,#FFE4F1,#FFF0F5 40%,#E8FAF0 80%)}
+.wc-inner{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center}
+.wc-char{font-size:72px;margin-bottom:12px;animation:logoPop .8s cubic-bezier(.34,1.56,.64,1) both}
+.wc-hello{font-family:var(--fd);font-size:32px;font-weight:900;color:var(--p6);margin-bottom:8px}
+.wc-sub{font-size:14px;color:var(--c5);font-weight:600;margin-bottom:32px;line-height:1.6}
+.wc-card{background:white;border-radius:var(--r4);padding:28px 24px;width:100%;
+  box-shadow:var(--s2);border:2px solid var(--p2);margin-bottom:20px}
+.wc-label{font-size:12px;font-weight:800;color:var(--c5);text-transform:uppercase;letter-spacing:.8px;text-align:left;margin-bottom:8px;display:block}
+.wc-input{width:100%;border:2px solid var(--c2);border-radius:var(--r2);padding:14px 16px;
+  font-family:var(--fm);font-size:15px;font-weight:700;color:var(--c9);background:var(--c1);
+  outline:none;transition:all .2s ease;margin-bottom:16px}
+.wc-input:focus{border-color:var(--p4);background:white}
+.wc-input::placeholder{color:var(--c3);font-weight:600}
+.wc-btn{width:100%;padding:15px;border-radius:var(--rf);border:none;
+  background:linear-gradient(135deg,var(--p4),var(--p6));color:white;
+  font-family:var(--fm);font-size:15px;font-weight:800;cursor:pointer;
+  box-shadow:0 6px 20px rgba(255,92,157,.3);transition:all .2s ease}
+.wc-btn:active{transform:scale(.97)}
+.wc-avatars{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.wc-av{width:52px;height:52px;border-radius:50%;border:2.5px solid var(--c2);
+  display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;
+  background:var(--c1);transition:all .2s ease}
+.wc-av.sel{border-color:var(--p5);background:var(--p1);transform:scale(1.1);
+  box-shadow:0 4px 12px rgba(255,92,157,.3)}
+
+/* ══ APP ══ */
+#app{display:flex;flex-direction:column;min-height:100vh}
+.hidden{display:none!important}
+.app-header{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;
+  height:var(--hh);background:rgba(255,255,255,.92);backdrop-filter:blur(16px);
+  border-bottom:1.5px solid var(--p2);display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;z-index:100}
+.h-left{display:flex;align-items:center;gap:10px}
+.h-av{width:38px;height:38px;border-radius:50%;border:2px solid var(--p3);
+  display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--p2);overflow:hidden;flex-shrink:0}
+.h-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.h-greet{display:block;font-size:10px;color:var(--c5);line-height:1;font-weight:700}
+.h-name{display:block;font-size:15px;font-weight:900;color:var(--p6);line-height:1.3}
+.h-right{display:flex;gap:6px}
+.btn-ic{width:34px;height:34px;border-radius:50%;border:none;background:var(--p1);
+  cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.btn-ic:active{transform:scale(.88)}
+.page-content{margin-top:var(--hh);margin-bottom:var(--nh);flex:1;overflow-y:auto}
+
+/* ══ BOTTOM NAV ══ */
+.bot-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;
+  height:var(--nh);background:rgba(255,255,255,.96);backdrop-filter:blur(20px);
+  border-top:1.5px solid var(--p2);display:flex;align-items:center;z-index:100;padding:0 4px 6px}
+.nav-it{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;border:none;background:transparent;cursor:pointer;padding:6px 4px;
+  border-radius:var(--r2);transition:all .25s ease;position:relative}
+.nav-ico{font-size:22px;transition:transform .25s ease;line-height:1}
+.nav-lbl{font-size:10px;font-weight:800;color:var(--c3);transition:color .25s ease}
+.nav-it.active .nav-lbl{color:var(--p5)}
+.nav-it.active .nav-ico{transform:scale(1.18)}
+.nav-it.active::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:36px;height:3px;background:linear-gradient(90deg,var(--p4),var(--g4));border-radius:0 0 4px 4px}
+
+/* ══ COMMON ══ */
+.pw{padding:14px}
+.card{background:white;border-radius:var(--r3);padding:16px;box-shadow:var(--s1);border:1.5px solid var(--p2)}
+.card.green{border-color:var(--g2)}
+.section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-t{font-size:15px;font-weight:900;color:var(--c9)}
+.section-a{font-size:12px;color:var(--p5);font-weight:800;cursor:pointer;background:none;border:none}
+.btn-pill{padding:9px 18px;border-radius:var(--rf);border:none;font-family:var(--fm);
+  font-size:13px;font-weight:800;cursor:pointer;transition:all .2s ease}
+.btn-pink{background:linear-gradient(135deg,var(--p4),var(--p6));color:white;box-shadow:0 4px 14px rgba(255,92,157,.3)}
+.btn-green{background:linear-gradient(135deg,var(--g4),var(--g6));color:white;box-shadow:0 4px 14px rgba(52,178,106,.3)}
+.btn-pill:active{transform:scale(.95)}
+.btn-full{width:100%;padding:14px;border-radius:var(--rf);border:none;font-family:var(--fm);font-size:14px;font-weight:800;cursor:pointer;transition:all .2s;margin-bottom:14px}
+.btn-full:active{transform:scale(.98)}
+.btn-full.pink{background:linear-gradient(135deg,var(--p4),var(--p6));color:white;box-shadow:0 5px 18px rgba(255,92,157,.3)}
+.btn-full.green{background:linear-gradient(135deg,var(--g4),var(--g6));color:white;box-shadow:0 5px 18px rgba(52,178,106,.3)}
+.btn-full.soft{background:linear-gradient(135deg,#FFB3D1,var(--p4));color:white;box-shadow:0 5px 18px rgba(255,92,157,.25)}
+.pb-wrap{height:8px;background:var(--c2);border-radius:var(--rf);overflow:hidden;margin-bottom:5px}
+.pb-fill{height:100%;border-radius:var(--rf);transition:width .9s ease}
+.pb-pink{background:linear-gradient(90deg,var(--p3),var(--p5))}
+.pb-green{background:linear-gradient(90deg,var(--g3),var(--g5))}
+.pb-yellow{background:linear-gradient(90deg,var(--y3),var(--y4))}
+.pb-info{display:flex;justify-content:space-between;font-size:10px;color:var(--c5);font-weight:700}
+.badge{display:inline-block;padding:3px 10px;border-radius:var(--rf);font-size:10px;font-weight:800}
+.badge-pink{background:var(--p1);color:var(--p6)}
+.badge-green{background:var(--g1);color:var(--g6)}
+.badge-yellow{background:var(--y1);color:#92400E}
+.badge-gray{background:var(--c2);color:var(--c5)}
+.empty{text-align:center;padding:36px 20px}
+.empty-ico{font-size:44px;margin-bottom:10px}
+.empty-t{font-size:14px;color:var(--c5);font-weight:700;margin-bottom:4px}
+.empty-s{font-size:12px;color:var(--c3)}
+.back-hd{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.btn-back{border:none;background:var(--p1);border-radius:50%;width:36px;height:36px;
+  cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.back-t{font-family:var(--fd);font-size:21px;color:var(--p6);font-style:italic;font-weight:700}
+.back-t.green{color:var(--g6)}
+.inp{width:100%;border:1.5px solid var(--c2);border-radius:var(--r2);padding:11px 13px;
+  font-family:var(--fm);font-size:13px;color:var(--c9);background:var(--c1);
+  outline:none;transition:border-color .2s}
+.inp:focus{border-color:var(--p4);background:white}
+.inp-lbl{font-size:11px;font-weight:800;color:var(--c5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;display:block}
+.inp-g{margin-bottom:12px}
+
+/* ══ HOME ══ */
+.home-banner{background:linear-gradient(135deg,#FF85B3,#FF5C9D 45%,#E63E84);
+  border-radius:var(--r4);padding:22px 20px;margin-bottom:14px;
+  position:relative;overflow:hidden;box-shadow:var(--s2);color:white}
+.home-banner::before{content:'';position:absolute;top:-40px;right:-40px;width:130px;height:130px;
+  border-radius:50%;background:rgba(255,255,255,.12)}
+.home-banner::after{content:'';position:absolute;bottom:-30px;left:-20px;width:90px;height:90px;
+  border-radius:50%;background:rgba(255,255,255,.08)}
+.banner-lbl{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;
+  opacity:.8;margin-bottom:4px}
+.banner-t{font-family:var(--fd);font-size:24px;font-weight:900;line-height:1.2;
+  margin-bottom:16px;position:relative;z-index:1}
+.banner-t em{color:#FFE0EE;font-style:italic}
+.cd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;position:relative;z-index:1}
+.cd-item{background:rgba(255,255,255,.18);border-radius:var(--r2);padding:9px 4px;
+  text-align:center;backdrop-filter:blur(4px)}
+.cd-num{font-size:26px;font-weight:900;line-height:1;display:block;font-variant-numeric:tabular-nums}
+.cd-lbl{font-size:8px;opacity:.8;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.quote-card{background:white;border-radius:var(--r3);padding:18px;margin-bottom:14px;
+  box-shadow:var(--s1);border:1.5px solid var(--p2);cursor:pointer;
+  transition:transform .15s ease;position:relative;overflow:hidden;user-select:none}
+.quote-card:active{transform:scale(.98)}
+.quote-card::before{content:'❝';position:absolute;top:6px;left:10px;font-size:44px;
+  color:var(--p2);font-family:var(--fd);line-height:1;pointer-events:none}
+.quote-t{font-family:var(--fd);font-size:15px;font-style:italic;color:var(--c7);
+  line-height:1.65;padding-top:10px;position:relative;z-index:1}
+.quote-hint{font-size:10px;color:var(--c3);margin-top:8px;text-align:right;font-weight:700}
+.streak-card{background:linear-gradient(135deg,#FFF8DC,#FFF3B0,#FFE066);border-radius:var(--r3);
+  padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;gap:14px;box-shadow:var(--s1)}
+.streak-fire{font-size:34px;animation:heartbeat 2s ease-in-out infinite}
+.streak-n{font-size:30px;font-weight:900;color:#C05621;line-height:1}
+.streak-l{font-size:12px;color:#92400E;font-weight:700}
+.prodi-card{border-radius:var(--r3);padding:16px;margin-bottom:14px;cursor:pointer;
+  background:linear-gradient(135deg,var(--g2),var(--g1));border:1.5px solid var(--g3);box-shadow:var(--s1)}
+.prodi-lbl{font-size:10px;font-weight:800;color:var(--g6);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.prodi-name{font-size:17px;font-weight:900;color:var(--c9);margin-bottom:2px}
+.prodi-univ{font-size:13px;color:var(--g6);font-weight:700}
+.mini-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.mini-card{background:white;border-radius:var(--r3);padding:13px;box-shadow:var(--s1);
+  border:1.5px solid var(--p2);cursor:pointer;transition:transform .15s}
+.mini-card:active{transform:scale(.96)}
+.mini-ico{font-size:20px;margin-bottom:5px}
+.mini-name{font-size:10px;font-weight:800;color:var(--c7);margin-bottom:5px;line-height:1.3}
+.task-box{background:white;border-radius:var(--r3);padding:14px;margin-bottom:14px;
+  box-shadow:var(--s1);border:1.5px solid var(--p2)}
+.task-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--c1)}
+.task-row:last-child{border-bottom:none}
+.task-chk{width:22px;height:22px;border-radius:8px;border:2px solid var(--p3);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .2s}
+.task-chk.done{background:var(--p4);border-color:var(--p4)}
+.task-chk.done::after{content:'✓';color:white;font-size:12px;font-weight:900}
+.task-txt{flex:1;font-size:13px;color:var(--c7);font-weight:700}
+.task-txt.done{text-decoration:line-through;color:var(--c3)}
+
+/* ══ BELAJAR ══ */
+.learn-top{background:linear-gradient(135deg,var(--g4),var(--g6));border-radius:var(--r4);
+  padding:20px;margin-bottom:14px;color:white;box-shadow:var(--s2);position:relative;overflow:hidden}
+.learn-top::after{content:'📚';position:absolute;right:16px;top:50%;transform:translateY(-50%);
+  font-size:52px;opacity:.25}
+.target-box{background:white;border-radius:var(--r3);padding:14px;margin-bottom:14px;
+  box-shadow:var(--s1);border:1.5px solid var(--g2)}
+.target-t{font-size:12px;font-weight:900;color:var(--g6);margin-bottom:12px;
+  display:flex;align-items:center;gap:6px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.full-col{grid-column:span 2}
+.timer-box{background:linear-gradient(135deg,var(--p1),white);border-radius:var(--r3);
+  padding:18px;margin-bottom:12px;box-shadow:var(--s1);border:1.5px solid var(--p2);text-align:center}
+.timer-d{font-size:48px;font-weight:900;color:var(--p6);font-variant-numeric:tabular-nums;
+  letter-spacing:2px;line-height:1;margin:10px 0}
+.timer-row{display:flex;gap:8px;justify-content:center}
+.btn-t{padding:9px 20px;border-radius:var(--rf);border:none;font-family:var(--fm);
+  font-size:12px;font-weight:900;cursor:pointer;transition:all .2s}
+.btn-t-go{background:var(--g4);color:white;box-shadow:0 4px 10px rgba(94,203,138,.3)}
+.btn-t-stop{background:var(--p4);color:white;box-shadow:0 4px 10px rgba(255,133,179,.3)}
+.btn-t-rst{background:var(--c2);color:var(--c7)}
+.btn-t:active{transform:scale(.93)}
+.tabs-wrap{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.tabs-wrap::-webkit-scrollbar{display:none}
+.tab-btn{flex-shrink:0;padding:7px 13px;border-radius:var(--rf);border:1.5px solid var(--p2);
+  background:white;font-size:11px;font-weight:800;color:var(--c5);cursor:pointer;
+  transition:all .2s;white-space:nowrap;font-family:var(--fm)}
+.tab-btn.active{background:var(--p5);border-color:var(--p5);color:white;
+  box-shadow:0 4px 12px rgba(255,92,157,.3)}
+.sub-info{background:white;border-radius:var(--r3);padding:14px;margin-bottom:10px;
+  box-shadow:var(--s1);border:1.5px solid var(--p2)}
+.score-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.score-v{font-size:30px;font-weight:900;color:var(--p5);line-height:1}
+.score-vg{font-size:30px;font-weight:900;color:var(--g5);line-height:1}
+.score-lbl{font-size:10px;color:var(--c5);font-weight:700}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px}
+.stat3-item{border-radius:var(--r2);padding:9px;text-align:center}
+.stat3-n{font-size:20px;font-weight:900;line-height:1}
+.stat3-l{font-size:9px;font-weight:800;margin-top:2px}
+.topics-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.topic-card{background:white;border-radius:var(--r2);padding:13px;margin-bottom:8px;
+  box-shadow:var(--s1);border:1.5px solid var(--p2)}
+.topic-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.topic-name{font-size:13px;font-weight:800;color:var(--c9)}
+.topic-acts{display:flex;gap:5px}
+.btn-ta{width:26px;height:26px;border-radius:8px;border:none;display:flex;align-items:center;
+  justify-content:center;font-size:13px;cursor:pointer;transition:all .2s}
+.btn-ta-e{background:var(--g1)}
+.btn-ta-d{background:#FFE5E5}
+.status-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px}
+.s-badge{font-size:10px;font-weight:800;padding:4px 10px;border-radius:var(--rf);
+  cursor:pointer;transition:all .2s;border:1.5px solid transparent}
+.s-belum{background:var(--c2);color:var(--c5)}
+.s-proses{background:#FFF3B0;color:#92400E}
+.s-selesai{background:var(--g1);color:var(--g6)}
+.s-badge.act{transform:scale(1.05);box-shadow:0 2px 8px rgba(0,0,0,.12);border-color:currentColor}
+.topic-note{width:100%;border:1.5px solid var(--c2);border-radius:var(--r1);padding:7px 9px;
+  font-family:var(--fm);font-size:11px;color:var(--c7);background:var(--c1);
+  resize:none;outline:none;transition:border-color .2s;min-height:52px}
+.topic-note:focus{border-color:var(--p3);background:white}
+
+/* ══ TRYOUT ══ */
+.to-top{background:linear-gradient(135deg,var(--p4),var(--p6));border-radius:var(--r4);
+  padding:20px;margin-bottom:14px;color:white;box-shadow:var(--s2);position:relative;overflow:hidden}
+.to-top::after{content:'📝';position:absolute;right:16px;top:50%;transform:translateY(-50%);
+  font-size:52px;opacity:.25}
+.to-card{background:white;border-radius:var(--r3);padding:14px;margin-bottom:11px;
+  box-shadow:var(--s1);border:1.5px solid var(--p2)}
+.to-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.to-name{font-size:14px;font-weight:900;color:var(--c9)}
+.to-date{font-size:10px;color:var(--c3)}
+.to-total{font-size:24px;font-weight:900;color:var(--p5);line-height:1}
+.to-sub-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:9px}
+.to-sub-it{background:var(--p1);border-radius:var(--r1);padding:5px;text-align:center}
+.to-sub-nm{font-size:8px;color:var(--c5);font-weight:800;line-height:1.2;margin-bottom:2px}
+.to-sub-sc{font-size:13px;font-weight:900;color:var(--p6)}
+.chart-wrap{background:white;border-radius:var(--r3);padding:14px;margin-bottom:14px;
+  box-shadow:var(--s1);border:1.5px solid var(--p2)}
+
+/* ══ DIARY ══ */
+.diary-top{background:linear-gradient(135deg,#FFB3D1,var(--p4));border-radius:var(--r4);
+  padding:20px;margin-bottom:14px;color:white;box-shadow:var(--s2);position:relative;overflow:hidden}
+.diary-top::after{content:'💌';position:absolute;right:16px;top:50%;transform:translateY(-50%);
+  font-size:52px;opacity:.25}
+.diary-card{background:white;border-radius:var(--r3);padding:14px;margin-bottom:10px;
+  box-shadow:var(--s1);border:1.5px solid var(--p2);cursor:pointer;transition:transform .15s}
+.diary-card:active{transform:scale(.98)}
+.diary-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.diary-mood{font-size:22px}
+.diary-date{font-size:10px;color:var(--c3)}
+.diary-title{font-size:14px;font-weight:800;color:var(--c9);margin-bottom:5px}
+.diary-prev{font-size:12px;color:var(--c5);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.diary-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.mood-filter{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.mood-filter::-webkit-scrollbar{display:none}
+.mood-btn{flex-shrink:0;padding:7px 12px;border-radius:var(--rf);border:1.5px solid var(--p2);
+  background:white;font-size:11px;font-weight:800;color:var(--c5);cursor:pointer;
+  transition:all .2s;font-family:var(--fm)}
+.mood-btn.active{background:var(--p5);border-color:var(--p5);color:white}
+
+/* ══ MORE ══ */
+.more-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
+.more-card{background:white;border-radius:var(--r3);padding:18px;box-shadow:var(--s1);
+  border:1.5px solid var(--p2);cursor:pointer;transition:all .2s;text-align:center}
+.more-card:active{transform:scale(.94)}
+.more-card.green{border-color:var(--g2)}
+.more-ico{font-size:30px;margin-bottom:7px}
+.more-name{font-size:13px;font-weight:900;color:var(--c9)}
+.more-desc{font-size:10px;color:var(--c3);margin-top:2px}
+
+/* ══ WISHLIST ══ */
+.wish-item{background:white;border-radius:var(--r2);padding:12px 14px;margin-bottom:9px;
+  display:flex;align-items:center;gap:10px;box-shadow:var(--s1);border:1.5px solid var(--p2)}
+.wish-chk{width:22px;height:22px;border-radius:7px;border:2px solid var(--p3);flex-shrink:0;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.wish-chk.done{background:var(--g4);border-color:var(--g4)}
+.wish-chk.done::after{content:'✓';color:white;font-size:12px;font-weight:900}
+
+/* ══ FINANCE ══ */
+.bal-card{background:linear-gradient(135deg,var(--g4),var(--g6));border-radius:var(--r4);
+  padding:22px;margin-bottom:14px;color:white;box-shadow:var(--s2);text-align:center}
+.bal-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.bal-mini{background:rgba(255,255,255,.15);border-radius:var(--r2);padding:11px;text-align:center}
+.txn-item{background:white;border-radius:var(--r2);padding:12px;margin-bottom:8px;
+  display:flex;align-items:center;gap:10px;box-shadow:var(--s1);border:1.5px solid var(--c2)}
+.txn-ico{width:38px;height:38px;border-radius:var(--r2);display:flex;align-items:center;
+  justify-content:center;font-size:18px;flex-shrink:0}
+.txn-ic-in{background:var(--g1)}
+.txn-ic-out{background:#FFE5E5}
+
+/* ══ GOALS ══ */
+.goal-card{background:white;border-radius:var(--r3);padding:14px;margin-bottom:11px;
+  box-shadow:var(--s1);border:1.5px solid var(--p2)}
+.goal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.goal-t{font-size:14px;font-weight:900;color:var(--c9)}
+
+/* ══ STATS ══ */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
+.stat-card{background:white;border-radius:var(--r3);padding:14px;box-shadow:var(--s1);border:1.5px solid var(--p2)}
+.stat-card.green{border-color:var(--g2)}
+.stat-ico{font-size:22px;margin-bottom:4px}
+.stat-n{font-size:26px;font-weight:900;color:var(--p5);line-height:1}
+.stat-card.green .stat-n{color:var(--g5)}
+.stat-l{font-size:11px;color:var(--c5);font-weight:700}
+
+/* ══ MODAL ══ */
+.modal-ov{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.4);
+  display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.modal-box{background:white;border-radius:var(--r4) var(--r4) 0 0;width:100%;max-width:430px;
+  max-height:93vh;overflow-y:auto;padding:18px;animation:slideUp .38s cubic-bezier(.34,1.56,.64,1)}
+.modal-handle{width:38px;height:4px;background:var(--c2);border-radius:var(--rf);margin:0 auto 18px}
+.modal-t{font-size:19px;font-weight:900;color:var(--c9);margin-bottom:14px}
+.modal-sec{margin-bottom:13px}
+.modal-sec label{display:block;font-size:11px;font-weight:800;color:var(--c5);
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.modal-inp{width:100%;border:1.5px solid var(--c2);border-radius:var(--r2);padding:11px 13px;
+  font-family:var(--fm);font-size:13px;color:var(--c9);background:var(--c1);
+  outline:none;transition:border-color .2s}
+.modal-inp:focus{border-color:var(--p4);background:white}
+textarea.modal-inp{resize:vertical;min-height:75px}
+.modal-btns{display:flex;gap:9px;margin-top:18px}
+.btn-mc{flex:1;padding:12px;border-radius:var(--rf);border:1.5px solid var(--c2);
+  background:white;font-family:var(--fm);font-size:13px;font-weight:800;color:var(--c5);cursor:pointer}
+.btn-ms{flex:2;padding:12px;border-radius:var(--rf);border:none;
+  background:linear-gradient(90deg,var(--p4),var(--p6));color:white;
+  font-family:var(--fm);font-size:13px;font-weight:900;cursor:pointer;
+  box-shadow:0 4px 12px rgba(255,92,157,.3);transition:all .2s}
+.btn-ms:active{transform:scale(.97)}
+.mood-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:10px}
+.mood-op{text-align:center;padding:9px 4px;border-radius:var(--r2);border:2px solid var(--c2);cursor:pointer;transition:all .2s}
+.mood-op.sel{border-color:var(--p4);background:var(--p1)}
+.mood-op .me{font-size:22px;display:block}
+.mood-op .mn{font-size:9px;font-weight:800;color:var(--c5);margin-top:3px}
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+
+/* ══ TOAST ══ */
+#toast{position:fixed;bottom:calc(var(--nh) + 14px);left:50%;transform:translateX(-50%);
+  background:var(--c9);color:white;padding:11px 20px;border-radius:var(--rf);
+  font-size:13px;font-weight:800;z-index:9999;white-space:nowrap;animation:toastIn .3s ease}
+#toast.ok{background:var(--g5)}
+#toast.err{background:#DC2626}
+
+/* ══ KEYFRAMES ══ */
+@keyframes logoPop{from{opacity:0;transform:scale(.4) rotate(-10deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dotBounce{0%,80%,100%{transform:scale(1)}40%{transform:scale(1.4)}}
+@keyframes floatUp{0%{transform:translateY(100vh) rotate(0deg);opacity:1}100%{transform:translateY(-20px) rotate(360deg);opacity:0}}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes obEmoji{from{opacity:0;transform:scale(.3) rotate(-20deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes heartbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}30%{transform:scale(1)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.pe{animation:fadeIn .35s ease forwards}
+::-webkit-scrollbar{width:0;height:0}
+</style>
+</head>
+<body>
+
+<!-- ═══ SPLASH ═══ -->
+<!-- ═══ LOGIN SCREEN ═══ -->
+<div id="loginScreen" style="display:none;position:fixed;inset:0;z-index:9998;background:linear-gradient(160deg,#FFE4F1,#FFF0F5 40%,#E8FAF0 80%,#F0FFF8);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:32px">
+  <div style="font-size:80px;margin-bottom:16px;filter:drop-shadow(0 4px 12px rgba(255,92,157,.3))">🌸</div>
+  <div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:900;color:var(--p6);line-height:1.1;margin-bottom:6px">Assiva's<br/><em style="color:var(--g5)">SNBT Universe</em></div>
+  <div style="font-size:13px;color:var(--c5);font-weight:600;margin-bottom:36px">Masuk untuk menyimpan progresmu ☁️</div>
+  <button onclick="signInGoogle()" id="btnGoogleLogin" style="display:flex;align-items:center;gap:12px;padding:14px 28px;background:white;border:2px solid var(--p3);border-radius:999px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;color:var(--c9);cursor:pointer;box-shadow:0 4px 20px rgba(255,92,157,.2);transition:all .2s;margin-bottom:12px">
+    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:22px;height:22px"/>
+    Masuk dengan Google
+  </button>
+  <div id="loginStatus" style="font-size:12px;color:var(--c5);font-weight:600;margin-top:8px"></div>
+</div>
+
+<div id="splash">
+  <div class="sp-bg">
+    <div class="sp-circle sp-c1"></div>
+    <div class="sp-circle sp-c2"></div>
+    <div class="sp-circle sp-c3"></div>
+  </div>
+  <div class="sp-floaters" id="spFloaters"></div>
+  <div class="sp-inner">
+    <div class="sp-logo">🌸</div>
+    <h1 class="sp-title">Assiva's<br/><span>SNBT Universe</span></h1>
+    <p class="sp-sub">✨ Your dreamy study companion ✨</p>
+    <div class="sp-dots">
+      <div class="sp-dot"></div>
+      <div class="sp-dot"></div>
+      <div class="sp-dot" style="background:var(--g3)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ONBOARDING ═══ -->
+<div id="onboarding">
+  <div class="ob-bg"><div class="ob-blob ob-b1"></div><div class="ob-blob ob-b2"></div></div>
+  <div class="ob-slides" id="obSlides">
+    <!-- Slide 0 -->
+    <div class="ob-slide">
+      <div class="ob-img ob-img-0">🎯</div>
+      <h2 class="ob-title">Halo, calon mahasiswi<br/><em>impian!</em> 🌸</h2>
+      <p class="ob-desc">Selamat datang di aplikasi belajar SNBT<br/>yang cute dan powerful khusus buatmu!</p>
+      <div class="ob-dots">
+        <div class="ob-d active"></div><div class="ob-d"></div><div class="ob-d"></div><div class="ob-d"></div>
+      </div>
+      <button class="ob-btn" onclick="obNext()">Selanjutnya ✨</button>
+      <div class="ob-skip" onclick="goToWelcome()">Lewati intro</div>
+    </div>
+    <!-- Slide 1 -->
+    <div class="ob-slide">
+      <div class="ob-img ob-img-1">📚</div>
+      <h2 class="ob-title">Tracking belajar<br/><em>7 subtes SNBT</em></h2>
+      <p class="ob-desc">Pantau progress topik, catat skor,<br/>dan gunakan study timer bawaan.<br/>Semua dalam genggamanmu! 💪</p>
+      <div class="ob-dots">
+        <div class="ob-d"></div><div class="ob-d active"></div><div class="ob-d"></div><div class="ob-d"></div>
+      </div>
+      <button class="ob-btn" onclick="obNext()">Keren banget! →</button>
+      <div class="ob-skip" onclick="goToWelcome()">Lewati intro</div>
+    </div>
+    <!-- Slide 2 -->
+    <div class="ob-slide">
+      <div class="ob-img ob-img-2">💌</div>
+      <h2 class="ob-title">Diary, Wishlist<br/><em>& Goals</em> ✨</h2>
+      <p class="ob-desc">Curhat di diary, catat impian di wishlist,<br/>kelola keuangan, dan tetapkan goals.<br/>Lengkap banget kan? 🌿</p>
+      <div class="ob-dots">
+        <div class="ob-d"></div><div class="ob-d"></div><div class="ob-d active"></div><div class="ob-d"></div>
+      </div>
+      <button class="ob-btn" onclick="obNext()">Mau dong! →</button>
+      <div class="ob-skip" onclick="goToWelcome()">Lewati intro</div>
+    </div>
+    <!-- Slide 3 -->
+    <div class="ob-slide">
+      <div class="ob-img ob-img-3">🏆</div>
+      <h2 class="ob-title">Bismillah,<br/><em>kamu pasti bisa!</em></h2>
+      <p class="ob-desc">Setiap hari adalah kesempatan<br/>untuk satu langkah lebih dekat<br/>ke prodi impianmu! 🌟</p>
+      <div class="ob-dots">
+        <div class="ob-d"></div><div class="ob-d"></div><div class="ob-d"></div><div class="ob-d active"></div>
+      </div>
+      <button class="ob-btn" onclick="goToWelcome()">Ayo mulai! 🌸</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ WELCOME / SETUP ═══ -->
+<div id="welcomeScreen">
+  <div class="wc-inner">
+    <div class="wc-char" id="wcChar">🌸</div>
+    <h2 class="wc-hello">Halo, siapa namamu? 👋</h2>
+    <p class="wc-sub">Ceritain sedikit tentang kamu ya,<br/>biar aplikasinya makin personal! 💕</p>
+    <div class="wc-card">
+      <span class="wc-label">Pilih avatar kamu</span>
+      <div class="wc-avatars" id="wcAvatars">
+        <div class="wc-av sel" data-av="🌸" onclick="pickAv(this)">🌸</div>
+        <div class="wc-av" data-av="🌺" onclick="pickAv(this)">🌺</div>
+        <div class="wc-av" data-av="🌻" onclick="pickAv(this)">🌻</div>
+        <div class="wc-av" data-av="🦋" onclick="pickAv(this)">🦋</div>
+        <div class="wc-av" data-av="⭐" onclick="pickAv(this)">⭐</div>
+        <div class="wc-av" data-av="🍀" onclick="pickAv(this)">🍀</div>
+        <div class="wc-av" data-av="🎀" onclick="pickAv(this)">🎀</div>
+        <div class="wc-av" data-av="💫" onclick="pickAv(this)">💫</div>
+        <div class="wc-av" data-av="🌙" onclick="pickAv(this)">🌙</div>
+        <div class="wc-av" data-av="🎵" onclick="pickAv(this)">🎵</div>
+      </div>
+      <span class="wc-label">Nama panggilanmu</span>
+      <input class="wc-input" id="wcName" placeholder="Assiva..." maxlength="20"/>
+      <span class="wc-label">Prodi impian</span>
+      <input class="wc-input" id="wcProdi" placeholder="Kedokteran, Hukum, Teknik..." maxlength="40"/>
+      <span class="wc-label">Universitas impian</span>
+      <input class="wc-input" id="wcUniv" placeholder="Universitas Indonesia, UI, ITB..." maxlength="40" style="margin-bottom:0"/>
+    </div>
+    <button class="wc-btn" onclick="startApp()">Mulai perjalananku! 🚀</button>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app" class="hidden">
+  <header class="app-header">
+    <div class="h-left">
+      <div class="h-av" id="hAv">🌸</div>
+      <div>
+        <span class="h-greet" id="hGreet">Halo!</span>
+        <span class="h-name" id="hName">Assiva</span>
+      </div>
+    </div>
+    <div class="h-right">
+      <span id="syncIndicator" style="font-size:11px;color:var(--c3);font-weight:700;display:none" title="Status sinkronisasi">☁️</span>
+      <button class="btn-ic" onclick="openSettings()" title="Pengaturan">⚙️</button>
+    </div>
+  </header>
+  <main class="page-content" id="pageContent"></main>
+  <nav class="bot-nav">
+    <button class="nav-it active" data-page="home"><span class="nav-ico">🏠</span><span class="nav-lbl">Home</span></button>
+    <button class="nav-it" data-page="belajar"><span class="nav-ico">📚</span><span class="nav-lbl">Belajar</span></button>
+    <button class="nav-it" data-page="tryout"><span class="nav-ico">📝</span><span class="nav-lbl">Try Out</span></button>
+    <button class="nav-it" data-page="diary"><span class="nav-ico">💌</span><span class="nav-lbl">Diary</span></button>
+    <button class="nav-it" data-page="more"><span class="nav-ico">🌿</span><span class="nav-lbl">More</span></button>
+  </nav>
+</div>
+
+<!-- Modal -->
+<div id="modalOv" class="modal-ov hidden">
+  <div id="modalBox" class="modal-box"></div>
+</div>
+<!-- Toast -->
+<div id="toast" class="hidden"></div>
+
+<script>
+// ══════════════════════════════════════
+//  CONSTANTS
+// ══════════════════════════════════════
+const SUBTES=[
+  {id:'pu', name:'Penalaran Umum',               short:'PU',  ico:'🧠',color:'#FF85B3'},
+  {id:'pk', name:'Pengetahuan Kuantitatif',       short:'PK',  ico:'🔢',color:'#FF5C9D'},
+  {id:'ppu',name:'Pengetahuan & Pemahaman Umum',  short:'PPU', ico:'🌍',color:'#34B26A'},
+  {id:'pbm',name:'Penalaran Bacaan & Menulis',    short:'PBM', ico:'✍️', color:'#5ECB8A'},
+  {id:'lbi',name:'Literasi Bahasa Indonesia',     short:'LBI', ico:'📖',color:'#E63E84'},
+  {id:'lbe',name:'Literasi Bahasa Inggris',       short:'LBE', ico:'🇬🇧',color:'#1E8F4E'},
+  {id:'pm', name:'Penalaran Matematika',          short:'PM',  ico:'📐',color:'#9333EA'},
+];
+const QUOTES=[
+  "Kamu tidak harus sempurna, kamu hanya harus mencoba. 💪",
+  "Setiap halaman yang kamu baca adalah langkah menuju impianmu. 📚",
+  "Hari ini lelah, besok bangga. Terus semangat! 🌟",
+  "Jangan bandingkan progresmu dengan orang lain. Fokuslah pada dirimu! 🌸",
+  "Bismillah, kamu pasti bisa masuk prodi impian! 🎯",
+  "Istirahat boleh, menyerah jangan. 💕",
+  "Mimpimu terlalu indah untuk disia-siakan. Ayo belajar! ✨",
+  "Setiap soal yang kamu pahami adalah amunisi untuk hari H. 🔥",
+  "Orang sukses juga pernah gagal berkali-kali. Yang penting bangkit! 🌺",
+  "Kamu sudah sejauh ini, jangan berhenti sekarang. 💫",
+  "Belajar bukan tentang menjadi pintar, tapi tentang tidak menyerah. 🌿",
+  "Doamu + usahamu = hasil terbaik. Bismillah! 🤲",
+  "Setiap detik yang kamu gunakan belajar, tidak akan pernah sia-sia. ⏰",
+  "Percayalah, kamu lebih kuat dari yang kamu kira. 💪🌸",
+  "Rezeki tidak akan tertukar. Yang penting terus berusaha! 🌈",
+];
+const SNBT = new Date('2026-04-21T00:00:00');
+const MOODS=[{e:'😄',n:'Bahagia'},{e:'😊',n:'Baik'},{e:'😐',n:'Biasa'},{e:'😢',n:'Sedih'},{e:'😤',n:'Frustrasi'}];
+const FLOATERS='🌸✨🌿💫⭐🌺🦋🍀🎵💕🌙🎀'.split('');
+
+// ══════════════════════════════════════
+//  FIREBASE CONFIG & INIT
+// ══════════════════════════════════════
+const firebaseConfig = {
+  apiKey: "AIzaSyDULZAGiIBR5EGFW_JgCn8fOhaJITpOG6I",
+  authDomain: "assiva-study-universe.firebaseapp.com",
+  projectId: "assiva-study-universe",
+  storageBucket: "assiva-study-universe.firebasestorage.app",
+  messagingSenderId: "892376135774",
+  appId: "1:892376135774:web:88c126c3314e697c479ccf"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db   = firebase.firestore();
+const googleProvider = new firebase.auth.GoogleAuthProvider();
+let currentUser = null;
+
+// ══════════════════════════════════════
+//  STATE — localStorage (fallback) + Firestore
+// ══════════════════════════════════════
+function load(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch{return def}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+
+let S={
+  profile:   load('profile',{name:'',avatar:'🌸',prodi:'',univ:''}),
+  topics:    load('topics',{}),
+  tryouts:   load('tryouts',[]),
+  diary:     load('diary',[]),
+  wishlist:  load('wishlist',[]),
+  finance:   load('finance',{txns:[]}),
+  goals:     load('goals',[]),
+  studyLog:  load('studyLog',[]),
+  tasks:     load('tasks',[]),
+  schedule:  load('schedule',[]),
+  config:    load('config',{maxScore:200,targetScore:700}),
+  studyPlan: load('studyPlan',{}),
+  quoteIdx:  0,
+  subtes:    0,
+  timerSec:  0,
+  timerOn:   false,
+  timerInt:  null,
+  diaryFilter:'all',
+};
+
+// Keys yang disimpan ke Firestore
+const CLOUD_KEYS=['profile','topics','tryouts','diary','wishlist','finance','goals','studyLog','tasks','schedule','config','studyPlan'];
+
+// Persist ke localStorage + Firestore
+function persist(key){
+  save(key,S[key]);
+  if(currentUser && CLOUD_KEYS.includes(key)){
+    syncKeyToCloud(key);
+  }
+}
+
+let _syncTimer={};
+function syncKeyToCloud(key){
+  // Debounce 1.5s agar tidak terlalu sering write
+  clearTimeout(_syncTimer[key]);
+  _syncTimer[key]=setTimeout(async()=>{
+    try{
+      setSyncStatus('syncing');
+      await db.collection('users').doc(currentUser.uid)
+              .collection('data').doc(key)
+              .set({value: S[key], updatedAt: firebase.firestore.FieldValue.serverTimestamp()});
+      setSyncStatus('ok');
+    }catch(e){
+      console.warn('Sync error:',e);
+      setSyncStatus('err');
+    }
+  },1500);
+}
+
+function setSyncStatus(st){
+  const el=$('syncIndicator');if(!el)return;
+  el.style.display='inline';
+  if(st==='syncing'){el.textContent='🔄';el.title='Menyinkronkan...';}
+  else if(st==='ok'){el.textContent='☁️';el.title='Tersinkron';setTimeout(()=>{el.style.display='none';},2000);}
+  else{el.textContent='⚠️';el.title='Gagal sinkron — cek koneksi';}
+}
+
+async function loadAllFromCloud(uid){
+  try{
+    setSyncStatus('syncing');
+    const snap=await db.collection('users').doc(uid).collection('data').get();
+    snap.forEach(doc=>{
+      const k=doc.id,val=doc.data().value;
+      if(CLOUD_KEYS.includes(k)&&val!==undefined){
+        S[k]=val;
+        save(k,val); // update localStorage juga
+      }
+    });
+    setSyncStatus('ok');
+  }catch(e){
+    console.warn('Load from cloud error:',e);
+    setSyncStatus('err');
+  }
+}
+
+// ══════════════════════════════════════
+//  AUTH FUNCTIONS
+// ══════════════════════════════════════
+async function signInGoogle(){
+  const btn=$('btnGoogleLogin');
+  const status=$('loginStatus');
+  if(btn) btn.disabled=true;
+  if(status) status.textContent='Membuka Google login...';
+  try{
+    await auth.signInWithPopup(googleProvider);
+  }catch(e){
+    if(btn) btn.disabled=false;
+    if(status) status.textContent='Login gagal: '+e.message;
+    console.error(e);
+  }
+}
+window.signInGoogle=signInGoogle;
+
+function signOut(){
+  if(!confirm('Keluar dari akun Google?')) return;
+  auth.signOut();
+}
+window.signOut=signOut;
+
+// ══════════════════════════════════════
+//  BOOT — Auth State Observer
+// ══════════════════════════════════════
+window.addEventListener('load',()=>{
+  // Sembunyikan loginScreen dulu, tampilkan splash
+  $('loginScreen').style.display='none';
+
+  auth.onAuthStateChanged(async user=>{
+    if(user){
+      // User sudah login
+      currentUser=user;
+      $('splash').style.display='flex';
+      $('loginScreen').style.display='none';
+
+      // Load data dari Firestore dulu, baru launch
+      await loadAllFromCloud(user.uid);
+
+      // Jika profil belum ada nama, isi dari Google
+      if(!S.profile.name){
+        S.profile.name=user.displayName||user.email?.split('@')[0]||'Assiva';
+        S.profile.photoURL=user.photoURL||'';
+        persist('profile');
+      }
+
+      setTimeout(()=>{
+        $('splash').style.display='none';
+        const hasSetup=S.profile.name&&S.profile.name.length>1;
+        if(hasSetup){launchApp();}
+        else{$('onboarding').style.display='block';}
+      },1500);
+
+    }else{
+      // Belum login — tampilkan login screen
+      currentUser=null;
+      $('splash').style.display='none';
+      $('loginScreen').style.display='flex';
+      $('app').classList.add('hidden');
+    }
+  });
+});
+
+function launchApp(){
+  $('app').classList.remove('hidden');
+  // Tampilkan foto Google jika ada
+  const photoURL=currentUser?.photoURL||'';
+  if(photoURL){
+    $('hAv').innerHTML=`<img src="${photoURL}" style="width:100%;height:100%;border-radius:50%;object-fit:cover" onerror="this.parentElement.textContent='${S.profile.avatar||'🌸'}'"/>`;
+  }else{
+    $('hAv').textContent=S.profile.avatar||'🌸';
+  }
+  $('hGreet').textContent=greeting()+',';
+  $('hName').textContent=S.profile.name||'Assiva';
+  nav('home');
+}
+
+// ══════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════
+const $=id=>document.getElementById(id);
+function today(){return new Date().toISOString().split('T')[0]}
+function fmtDate(){return new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
+function fmtTimer(s){const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60;return`${pad(h)}:${pad(m)}:${pad(ss)}`}
+function pad(n){return String(n).padStart(2,'0')}
+function fmtRp(n){return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n)}
+function uid(){return Math.random().toString(36).slice(2)}
+function greeting(){const h=new Date().getHours();return h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam'}
+
+function toast(msg,type=''){
+  const t=$('toast');t.textContent=msg;t.className=type;
+  t.classList.remove('hidden');clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.add('hidden'),2700);
+}
+
+function openModal(html,onSave){
+  $('modalBox').innerHTML=`<div class="modal-handle"></div>${html}`;
+  $('modalOv').classList.remove('hidden');
+  $('modalBox').querySelector('.btn-ms')?.addEventListener('click',onSave);
+  $('modalBox').querySelector('.btn-mc')?.addEventListener('click',closeModal);
+  $('modalOv').onclick=e=>{if(e.target===$('modalOv'))closeModal()};
+}
+function closeModal(){$('modalOv').classList.add('hidden')}
+
+// ══════════════════════════════════════
+//  SPLASH FLOATERS
+// ══════════════════════════════════════
+(function initFloaters(){
+  const wrap=$('spFloaters');
+  for(let i=0;i<14;i++){
+    const el=document.createElement('div');
+    el.className='sp-f';
+    el.textContent=FLOATERS[i%FLOATERS.length];
+    el.style.cssText=`left:${Math.random()*90}%;bottom:-40px;--dur:${3+Math.random()*4}s;--del:${Math.random()*3}s`;
+    wrap.appendChild(el);
+  }
+})();
+
+// ══════════════════════════════════════
+//  ONBOARDING
+// ══════════════════════════════════════
+let obCur=0;
+function obNext(){obCur=Math.min(3,obCur+1);$('obSlides').style.transform=`translateX(-${obCur*100}vw)`}
+function goToWelcome(){$('onboarding').style.display='none';$('welcomeScreen').style.display='block'}
+window.obNext=obNext;window.goToWelcome=goToWelcome;
+
+let selAv='🌸';
+function pickAv(el){
+  document.querySelectorAll('.wc-av').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');selAv=el.dataset.av;$('wcChar').textContent=selAv;
+}
+window.pickAv=pickAv;
+
+function startApp(){
+  const name=($('wcName').value.trim()||'Assiva');
+  const prodi=$('wcProdi').value.trim();
+  const univ=$('wcUniv').value.trim();
+  S.profile={name,avatar:selAv,prodi,univ};persist('profile');
+  $('welcomeScreen').style.display='none';
+  launchApp();
+}
+window.startApp=startApp;
+
+function openSettings(){
+  const p=S.profile;
+  const cfg=S.config||{};
+  const userEmail=currentUser?.email||'';
+  const userName=currentUser?.displayName||'';
+  const userPhoto=currentUser?.photoURL||'';
+  openModal(`<h2 class="modal-t">⚙️ Pengaturan</h2>
+
+    <!-- Akun Google -->
+    <div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border:1.5px solid #BFDBFE;border-radius:14px;padding:12px;margin-bottom:14px;display:flex;align-items:center;gap:10px">
+      ${userPhoto?`<img src="${userPhoto}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0"/>`:'<div style="width:40px;height:40px;border-radius:50%;background:var(--p3);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">👤</div>'}
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:900;color:#1E40AF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${userName||p.name}</div>
+        <div style="font-size:11px;color:#3B82F6;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${userEmail}</div>
+        <div style="font-size:10px;color:#60A5FA;font-weight:600">☁️ Data tersimpan di cloud</div>
+      </div>
+      <button onclick="signOut()" style="padding:6px 12px;background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:999px;font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;color:#1D4ED8;cursor:pointer;flex-shrink:0">Keluar</button>
+    </div>
+
+    <div style="font-size:12px;font-weight:900;color:var(--p5);margin-bottom:10px;text-transform:uppercase;letter-spacing:.8px">👤 Profil Belajar</div>
+    <div class="modal-sec"><label>Nama Panggilan</label><input class="modal-inp" id="sCfgName" value="${p.name||''}" placeholder="Nama kamu..."/></div>
+    <div class="modal-sec"><label>Prodi Impian</label><input class="modal-inp" id="sCfgProdi" value="${p.prodi||''}" placeholder="Kedokteran, Hukum, Teknik..."/></div>
+    <div class="modal-sec"><label>Universitas Impian</label><input class="modal-inp" id="sCfgUniv" value="${p.univ||''}" placeholder="Universitas Indonesia, ITB..."/></div>
+    <div class="modal-sec"><label>Pilih Avatar</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px" id="avGrid">
+        ${['🌸','🌺','🌻','🦋','⭐','🍀','🎀','💫','🌙','🎵','🐱','🐰','🦄','🌈','🎯'].map(av=>`<span data-av="${av}" onclick="pickSettingsAv(this)" style="font-size:26px;cursor:pointer;padding:6px;border-radius:10px;border:2px solid ${(p.avatar||'🌸')===av?'var(--p4)':'var(--c2)'};background:${(p.avatar||'🌸')===av?'var(--p1)':'transparent'};transition:all .15s">${av}</span>`).join('')}
+      </div>
+      <input type="hidden" id="sCfgAv" value="${p.avatar||'🌸'}"/>
+    </div>
+    <div style="height:1px;background:var(--c2);margin:14px 0"></div>
+    <div style="font-size:12px;font-weight:900;color:var(--g6);margin-bottom:10px;text-transform:uppercase;letter-spacing:.8px">📝 Pengaturan Try Out</div>
+    <div class="modal-sec"><label>Skor Maksimal per Subtes</label>
+      <input class="modal-inp" id="sCfgMaxSc" type="number" value="${cfg.maxScore||200}" min="100" max="1000" placeholder="200"/>
+      <div style="font-size:10px;color:var(--c3);margin-top:4px">Default UTBK SNBT = 200 per subtes</div>
+    </div>
+    <div class="modal-sec"><label>Target Skor Total</label>
+      <input class="modal-inp" id="sCfgTargetSc" type="number" value="${cfg.targetScore||700}" min="100" max="2000" placeholder="700"/>
+      <div style="font-size:10px;color:var(--c3);margin-top:4px">Skor total yang ingin dicapai dari semua subtes</div>
+    </div>
+    <div style="height:1px;background:var(--c2);margin:14px 0"></div>
+    <div style="font-size:12px;font-weight:900;color:var(--c5);margin-bottom:10px;text-transform:uppercase;letter-spacing:.8px">🗑️ Zona Berbahaya</div>
+    <button onclick="doResetAll()" style="width:100%;padding:11px;border-radius:var(--rf);border:1.5px solid #FCA5A5;background:#FFF0F5;color:#DC2626;font-family:var(--fm);font-size:13px;font-weight:800;cursor:pointer">🗑️ Reset Semua Data</button>
+    <div class="modal-btns"><button class="btn-mc">Batal</button><button class="btn-ms">💾 Simpan Perubahan</button></div>`,
+  ()=>{
+    const name=$('sCfgName').value.trim()||p.name;
+    const prodi=$('sCfgProdi').value.trim();
+    const univ=$('sCfgUniv').value.trim();
+    const avatar=$('sCfgAv').value||p.avatar||'🌸';
+    const maxScore=Math.max(50,Number($('sCfgMaxSc').value||200));
+    const targetScore=Math.max(50,Number($('sCfgTargetSc').value||700));
+    S.profile={...p,name,prodi,univ,avatar};persist('profile');
+    if(!S.config)S.config={};
+    S.config.maxScore=maxScore;
+    S.config.targetScore=targetScore;
+    persist('config');
+    // Update header — pakai foto Google jika ada, avatar emoji jika tidak
+    const photoURL=currentUser?.photoURL||'';
+    if(photoURL){
+      $('hAv').innerHTML=`<img src="${photoURL}" style="width:100%;height:100%;border-radius:50%;object-fit:cover"/>`;
+    }else{
+      $('hAv').textContent=avatar;
+    }
+    $('hName').textContent=name;
+    closeModal();
+    toast('Pengaturan tersimpan! ✅','ok');
+    const activePage=document.querySelector('.nav-it.active')?.dataset.page;
+    if(activePage)nav(activePage);
+  });
+}
+window.openSettings=openSettings;
+window.doResetAll=async function(){
+  if(!confirm('Reset semua data? Semua progres belajar, topik, jadwal, diary, dan try out akan dihapus permanen dari cloud dan perangkat ini. Tidak bisa dibatalkan!')) return;
+  // Hapus dari Firestore jika login
+  if(currentUser){
+    try{
+      const colRef=db.collection('users').doc(currentUser.uid).collection('data');
+      const snap=await colRef.get();
+      const batch=db.batch();
+      snap.forEach(doc=>batch.delete(doc.ref));
+      await batch.commit();
+    }catch(e){console.warn('Delete cloud error:',e);}
+  }
+  localStorage.clear();
+  closeModal();
+  location.reload();
+};
+window.pickSettingsAv=function(el){
+  document.querySelectorAll('#avGrid span').forEach(s=>{s.style.borderColor='var(--c2)';s.style.background='transparent';});
+  el.style.borderColor='var(--p4)';el.style.background='var(--p1)';
+  const inp=document.getElementById('sCfgAv');if(inp)inp.value=el.dataset.av||el.textContent.trim();
+};
+
+// ══════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════
+function nav(page){
+  document.querySelectorAll('.nav-it').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  const c=$('pageContent');c.innerHTML='';c.scrollTop=0;
+  clearInterval(window._cdI);
+  ({home:renderHome,belajar:renderBelajar,tryout:renderTryout,diary:renderDiary,more:renderMore})[page]?.();
+}
+document.querySelectorAll('.nav-it').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));
+window.nav=nav;
+
+// ══════════════════════════════════════
+//  HOME
+// ══════════════════════════════════════
+function renderHome(){
+  const p=S.profile,streak=calcStreak();
+  const now=new Date(),diff=SNBT-now;
+  const dv=Math.max(0,Math.floor(diff/86400000));
+  const hv=Math.max(0,Math.floor((diff%86400000)/3600000));
+  const mv=Math.max(0,Math.floor((diff%3600000)/60000));
+  const sv=Math.max(0,Math.floor((diff%60000)/1000));
+  const todayTasks=S.tasks.filter(t=>t.date===today());
+  const recent=[...S.tryouts].slice(-3).reverse();
+
+  $('pageContent').innerHTML=`<div class="pw pe">
+    <div class="home-banner">
+      <div class="banner-lbl">⏰ Hitung Mundur SNBT 2026</div>
+      <div class="banner-t">Ayo, ${p.name||'Assiva'}! <em>Kamu pasti bisa!</em></div>
+      <div class="cd-grid">
+        <div class="cd-item"><span class="cd-num" id="cd-d">${pad(dv)}</span><span class="cd-lbl">Hari</span></div>
+        <div class="cd-item"><span class="cd-num" id="cd-h">${pad(hv)}</span><span class="cd-lbl">Jam</span></div>
+        <div class="cd-item"><span class="cd-num" id="cd-m">${pad(mv)}</span><span class="cd-lbl">Menit</span></div>
+        <div class="cd-item"><span class="cd-num" id="cd-s">${pad(sv)}</span><span class="cd-lbl">Detik</span></div>
+      </div>
+    </div>
+    <div class="quote-card" id="qCard">
+      <p class="quote-t">${QUOTES[S.quoteIdx%QUOTES.length]}</p>
+      <p class="quote-hint">✨ Ketuk untuk kata-kata baru</p>
+    </div>
+    <div class="streak-card">
+      <span class="streak-fire">🔥</span>
+      <div style="flex:1"><div class="streak-n">${streak}</div><div class="streak-l">Hari Streak Belajar</div></div>
+      <span style="font-size:22px">⭐</span>
+    </div>
+    <div class="prodi-card" onclick="nav('belajar')">
+      <div class="prodi-lbl">🎯 Target Prodi</div>
+      ${p.prodi?`<div class="prodi-name">${p.prodi}</div><div class="prodi-univ">🏫 ${p.univ||''}</div>`
+        :`<div style="font-size:13px;color:var(--c5)">Belum diisi — ketuk untuk isi! →</div>`}
+    </div>
+    <div class="section-hd"><span class="section-t">📊 Progress Subtes</span><button class="section-a" onclick="nav('belajar')">Lihat Semua →</button></div>
+    <div class="mini-grid">
+      ${SUBTES.map((s,i)=>{const tops=S.topics[s.id]||[],pct=tops.length?Math.round(tops.filter(t=>t.status==='selesai').length/tops.length*100):0;
+        return`<div class="mini-card" onclick="nav('belajar');setTimeout(()=>switchSub(${i}),200)">
+          <div class="mini-ico">${s.ico}</div>
+          <div class="mini-name">${s.short}</div>
+          <div class="pb-wrap"><div class="pb-fill ${i%2?'pb-green':'pb-pink'}" style="width:${pct}%"></div></div>
+          <div style="font-size:10px;color:var(--c5);font-weight:700;margin-top:2px">${pct}% selesai</div>
+        </div>`;}).join('')}
+    </div>
+    <div class="task-box">
+      <div class="section-hd" style="margin-bottom:8px">
+        <span class="section-t">✅ Tugas Hari Ini</span>
+        <button class="section-a" onclick="openTaskModal()">+ Tambah</button>
+      </div>
+      ${todayTasks.length?todayTasks.map(t=>`
+        <div class="task-row">
+          <div class="task-chk ${t.done?'done':''}" onclick="toggleTask('${t.id}')"></div>
+          <span class="task-txt ${t.done?'done':''}">${t.text}</span>
+          <span class="badge badge-pink">${t.sub||'Umum'}</span>
+        </div>`).join(''):`<div class="empty" style="padding:16px 0"><div class="empty-ico">📋</div><div class="empty-t">Belum ada tugas hari ini</div></div>`}
+    </div>
+    ${recent.length?`<div class="section-hd"><span class="section-t">📝 TO Terbaru</span><button class="section-a" onclick="nav('tryout')">Semua →</button></div>
+    ${recent.map(t=>`<div class="to-card"><div class="to-hd"><div class="to-name">${t.name}</div><div class="to-date">${t.date||''}</div></div><div class="to-total">${t.total||0} <span style="font-size:11px;color:var(--c5)">/ 1000</span></div></div>`).join('')}`:''}
+  </div>`;
+
+  window._cdI=setInterval(()=>{
+    const diff=SNBT-new Date();
+    const get=(d,n)=>Math.max(0,Math.floor((diff%d)/n));
+    const d=$('cd-d'),h=$('cd-h'),m=$('cd-m'),sc=$('cd-s');
+    if(d){d.textContent=pad(Math.floor(diff/86400000));h.textContent=pad(get(86400000,3600000));m.textContent=pad(get(3600000,60000));sc.textContent=pad(get(60000,1000));}
+  },1000);
+
+  $('qCard').onclick=()=>{
+    S.quoteIdx=(S.quoteIdx+1)%QUOTES.length;
+    $('qCard').querySelector('.quote-t').textContent=QUOTES[S.quoteIdx];
+    $('qCard').style.transform='scale(.97)';setTimeout(()=>$('qCard').style.transform='',130);
+  };
+}
+
+function calcStreak(){
+  if(!S.studyLog.length)return 0;
+  const dates=[...new Set(S.studyLog.map(l=>l.date))].sort().reverse();
+  let n=0,cur=today();
+  for(const d of dates){if(d===cur){n++;const dt=new Date(cur);dt.setDate(dt.getDate()-1);cur=dt.toISOString().split('T')[0];}else break;}
+  return n;
+}
+
+function toggleTask(id){
+  const t=S.tasks.find(x=>x.id===id);if(!t)return;
+  t.done=!t.done;persist('tasks');renderHome();
+  toast(t.done?'✅ Selesai!':'Dibatalkan',t.done?'ok':'');
+}
+window.toggleTask=toggleTask;
+
+function openTaskModal(){
+  openModal(`<h2 class="modal-t">✅ Tambah Tugas</h2>
+    <div class="modal-sec"><label>Nama Tugas</label><input class="modal-inp" id="mTxt" placeholder="Belajar PU 1 jam..."/></div>
+    <div class="modal-sec"><label>Subtes</label><select class="modal-inp" id="mSub"><option value="">Umum</option>${SUBTES.map(s=>`<option value="${s.short}">${s.name}</option>`).join('')}</select></div>
+    <div class="modal-btns"><button class="btn-mc">Batal</button><button class="btn-ms">+ Tambah</button></div>`,
+  ()=>{
+    const text=$('mTxt').value.trim(),sub=$('mSub').value;
+    if(!text)return toast('Nama kosong!','err');
+    S.tasks.push({id:uid(),text,sub,date:today(),done:false});persist('tasks');
+    closeModal();renderHome();toast('Tugas ditambahkan! ✅','ok');
+  });
+}
+window.openTaskModal=openTaskModal;
+
+// ══════════════════════════════════════
+//  BELAJAR
+// ══════════════════════════════════════
+function renderBelajar(){
+  const p=S.profile;
+  const todaySchedule=S.schedule.filter(s=>s.date===today());
+  const totalPlanned=todaySchedule.reduce((a,b)=>a+(b.menit||0),0);
+  const totalDone=todaySchedule.reduce((a,b)=>b.done?(a+(b.menit||0)):a,0);
+  const overallPct=totalPlanned>0?Math.min(100,Math.round(totalDone/totalPlanned*100)):0;
+
+  // User study plan (target per subtes yang user set sendiri)
+  const studyPlan=S.studyPlan||{};
+
+  // Overall schedule stats per subtes (all-time)
+  const schedStats=SUBTES.map(s=>{
+    const all=S.schedule.filter(j=>j.sid===s.id);
+    const totalMin=all.reduce((a,b)=>a+(b.menit||0),0);
+    const doneMin=all.filter(j=>j.done).reduce((a,b)=>a+(b.menit||0),0);
+    const studySec=S.studyLog.filter(l=>l.sid===s.id).reduce((a,b)=>a+b.sec,0);
+    const targetMin=studyPlan[s.id]?.targetMin||0;
+    const priority=studyPlan[s.id]?.priority||0;
+    return{...s,totalMin,doneMin,studySec,targetMin,priority,
+      pct:totalMin>0?Math.min(100,Math.round(doneMin/totalMin*100)):0};
+  });
+
+  // Subtes yang sudah di-set prioritas oleh user (sort by priority level)
+  const userPriorities=schedStats.filter(s=>s.priority>0).sort((a,b)=>b.priority-a.priority);
+
+  $('pageContent').innerHTML=`<div class="pw pe">
+    <div class="learn-top">
+      <div style="font-size:10px;opacity:.8;font-weight:800;letter-spacing:1px;margin-bottom:4px">📚 PUSAT BELAJAR SNBT</div>
+      <div style="font-size:21px;font-weight:900;color:white">${p.prodi||'Isi target prodimu!'}</div>
+      <div style="font-size:12px;opacity:.8">${p.univ||''} ${p.prodi?'':'— ketuk ⚙️ untuk atur'}</div>
+    </div>
+
+    <!-- Jadwal Belajar Hari Ini -->
+    <div class="card" style="margin-bottom:14px">
+      <div class="section-hd" style="margin-bottom:10px">
+        <span class="section-t">📅 Jadwal Hari Ini</span>
+        <button class="section-a" onclick="openAddSchedule()">+ Tambah</button>
+      </div>
+      ${totalPlanned>0?`
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--c5);margin-bottom:5px">
+          <span>Progress Hari Ini</span><span>${totalDone}/${totalPlanned} mnt (${overallPct}%)</span>
+        </div>
+        <div class="pb-wrap" style="height:10px"><div class="pb-fill pb-green" style="width:${overallPct}%"></div></div>
+        ${overallPct===100?`<div style="font-size:11px;color:var(--g5);font-weight:800;text-align:center;margin-top:6px">🎉 Jadwal hari ini selesai! Luar biasa!</div>`:`<div style="font-size:10px;color:var(--c5);text-align:right;margin-top:4px">Sisa ${totalPlanned-totalDone} menit lagi</div>`}
+      </div>`:''}
+      ${todaySchedule.length?todaySchedule.map(s=>renderScheduleItem(s)).join(''):`<div class="empty" style="padding:14px 0"><div class="empty-ico">📅</div><div class="empty-t">Belum ada jadwal hari ini</div><div class="empty-s">Tambahkan rencana belajarmu!</div></div>`}
+    </div>
+
+    <!-- Rencana Belajar Pribadi (User Setting) -->
+    <div class="card" style="margin-bottom:14px;border-color:var(--y3)">
+      <div class="section-hd" style="margin-bottom:10px">
+        <span class="section-t">⚡ Rencana Belajarku</span>
+        <button class="section-a" onclick="openStudyPlanModal()">✏️ Atur</button>
+      </div>
+      ${userPriorities.length>0?`
+        <div style="font-size:11px;color:var(--c5);margin-bottom:10px">Subtes yang sudah kamu set targetnya:</div>
+        ${userPriorities.map(s=>{
+          // Waktu terpelajari = jadwal selesai + timer bebas
+          const schedMin=S.schedule.filter(j=>j.sid===s.id&&j.done).reduce((a,b)=>a+(b.menit||0),0);
+          const timerSec2=S.studyLog.filter(l=>l.sid===s.id).reduce((a,b)=>a+b.sec,0);
+          const timerMin2=Math.floor(timerSec2/60);
+          const totalMin2=schedMin+timerMin2;
+          const totalH2=Math.floor(totalMin2/60),totalM2=totalMin2%60;
+          const plan2=(S.studyPlan||{})[s.id]||{};
+          const periodLabel=plan2.period==='hari'?'/hari':plan2.period==='minggu'?'/minggu':plan2.period==='bulan'?'/bulan':' s/d UTBK';
+          const tH=Math.floor((plan2.targetMin||0)/60),tM=(plan2.targetMin||0)%60;
+          const targetStr=plan2.targetMin>0?`${tH>0?tH+'j':''}${tM}m${periodLabel}`:'';
+          const pctTarget=plan2.targetMin>0?Math.min(100,Math.round(totalMin2/plan2.targetMin*100)):0;
+          const lvlColor=s.priority===3?'var(--p6)':s.priority===2?'#92400E':'var(--g6)';
+          const lvlBg=s.priority===3?'#FFF0F5':s.priority===2?'#FFFBEB':'#EDFAF1';
+          const lvlLabel=s.priority===3?'🔴 Utama':s.priority===2?'🟡 Sedang':'🟢 Ringan';
+          return`<div style="padding:12px;border-radius:14px;background:${lvlBg};margin-bottom:8px;border:1.5px solid ${s.priority===3?'var(--p2)':s.priority===2?'var(--y3)':'var(--g2)'}">
+            <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px">
+              <span style="font-size:22px">${s.ico}</span>
+              <div style="flex:1">
+                <div style="font-size:12px;font-weight:900;color:var(--c9)">${s.name}</div>
+                <div style="font-size:10px;color:var(--c5);font-weight:700">
+                  Terpelajari: <span style="color:var(--g5);font-weight:900">${totalH2}j${totalM2}m</span>
+                  ${targetStr?` · Target: <span style="color:var(--c7);font-weight:900">${targetStr}</span>`:''}
+                </div>
+              </div>
+              <span style="font-size:9px;font-weight:900;padding:3px 8px;border-radius:999px;background:white;color:${lvlColor}">${lvlLabel}</span>
+            </div>
+            ${plan2.targetMin>0?`<div class="pb-wrap" style="height:7px;margin-bottom:4px"><div class="pb-fill" style="width:${pctTarget}%;background:${s.color}"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--c5);font-weight:700">
+              <span>${totalMin2}/${plan2.targetMin} mnt (${pctTarget}%)</span>
+              ${pctTarget>=100?'<span style="color:var(--g5)">✅ Target tercapai!</span>':''}
+            </div>`:''}
+            ${plan2.style?`<div style="margin-top:6px;font-size:10px;color:var(--c7);font-style:italic">📝 ${plan2.style}</div>`:''}
+          </div>`;
+        }).join('')}
+        <button class="btn-full pink" style="margin-bottom:0;margin-top:8px" onclick="openSaranBelajar()">💡 Lihat Analisis Lengkap</button>
+      `:`<div style="text-align:center;padding:18px 0">
+          <div style="font-size:36px;margin-bottom:8px">🎯</div>
+          <div style="font-size:13px;font-weight:800;color:var(--c7);margin-bottom:4px">Atur rencana belajarmu dulu!</div>
+          <div style="font-size:11px;color:var(--c5);margin-bottom:12px;line-height:1.6">Tentukan subtes mana yang jadi prioritas dan berapa lama kamu mau belajar</div>
+          <button class="btn-pill btn-pink" onclick="openStudyPlanModal()">✏️ Atur Rencana Belajar</button>
+        </div>`}
+    </div>
+
+    <!-- Progres Waktu Belajar Per Subtes -->
+    ${schedStats.some(s=>s.totalMin>0)?`<div class="card" style="margin-bottom:14px;border-color:var(--g2)">
+      <div class="section-hd" style="margin-bottom:10px">
+        <span class="section-t">⏱️ Progres Jadwal Per Subtes</span>
+      </div>
+      ${schedStats.filter(s=>s.totalMin>0).map(s=>`<div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--c7);margin-bottom:4px">
+          <span>${s.ico} ${s.short}</span>
+          <span style="color:${s.pct===100?'var(--g5)':'var(--c5)'}">
+            ${s.pct===100?'✅':'⏳'} ${Math.floor(s.doneMin/60)}j${s.doneMin%60}m / ${Math.floor(s.totalMin/60)}j${s.totalMin%60}m
+          </span>
+        </div>
+        <div class="pb-wrap" style="height:7px"><div class="pb-fill" style="width:${s.pct}%;background:${s.color}"></div></div>
+      </div>`).join('')}
+    </div>`:``}
+
+    <!-- Study Timer -->
+    <div class="timer-box">
+      <div style="font-size:12px;font-weight:900;color:var(--p6)">⏱️ Study Timer Bebas</div>
+      <div class="timer-d" id="timerD">${fmtTimer(S.timerSec)}</div>
+      <div class="timer-row">
+        <button class="btn-t btn-t-go" onclick="tStart()">▶ Mulai</button>
+        <button class="btn-t btn-t-stop" onclick="tStop()">⏸ Stop</button>
+        <button class="btn-t btn-t-rst" onclick="tReset()">↺ Reset</button>
+      </div>
+      <div style="font-size:11px;color:var(--c5);margin-top:8px" id="timerInfo">Sedang belajar: ${SUBTES[S.subtes].name}</div>
+    </div>
+
+    <!-- Tabs subtes -->
+    <div class="tabs-wrap">${SUBTES.map((s,i)=>`<button class="tab-btn ${i===S.subtes?'active':''}" onclick="switchSub(${i})">${s.ico} ${s.short}</button>`).join('')}</div>
+    <div id="subPanel">${renderSubPanel(S.subtes)}</div>
+  </div>`;
+}
+
+function renderScheduleItem(s){
+  const subtes=SUBTES.find(x=>x.id===s.sid)||{ico:'📚',name:s.sid,color:'#FF85B3'};
+  const remaining=s.done?0:s.menit;
+  return`<div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:${s.done?'var(--g1)':'var(--p1)'};margin-bottom:8px;border:1.5px solid ${s.done?'var(--g2)':'var(--p2)'}">
+    <div style="width:36px;height:36px;border-radius:12px;background:${subtes.color}22;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${subtes.ico}</div>
+    <div style="flex:1">
+      <div style="font-size:12px;font-weight:900;color:var(--c9);${s.done?'text-decoration:line-through;color:var(--c5)':''}">${subtes.name}</div>
+      <div style="font-size:10px;color:var(--c5);font-weight:700">${s.menit} menit${s.done?' · ✅ Selesai':` · ⏳ Sisa ${remaining} menit`}</div>
+    </div>
+    <div style="display:flex;gap:5px">
+      ${!s.done?`<button onclick="startCountdown('${s.id}')" style="padding:6px 10px;background:var(--p5);border:none;border-radius:10px;color:white;font-size:10px;font-weight:900;cursor:pointer">▶ Mulai</button>`:''}
+      <button onclick="toggleSchedule('${s.id}')" style="padding:6px 10px;background:${s.done?'var(--g4)':'var(--c2)'};border:none;border-radius:10px;color:${s.done?'white':'var(--c5)'};font-size:10px;font-weight:900;cursor:pointer">${s.done?'✓ Done':'Selesai'}</button>
+      <button onclick="delSchedule('${s.id}')" style="background:none;border:none;cursor:pointer;font-size:14px;color:var(--c3)">🗑️</button>
+    </div>
+  </div>`;
+}
+
+function renderSubPanel(idx){
+  const s=SUBTES[idx],tops=S.topics[s.id]||[];
+  const done=tops.filter(t=>t.status==='selesai').length;
+  const proses=tops.filter(t=>t.status==='proses').length;
+  const topPct=tops.length?Math.round(done/tops.length*100):0;
+
+  // === WAKTU BELAJAR (dari jadwal yang sudah diselesaikan) ===
+  const schedDone=S.schedule.filter(j=>j.sid===s.id&&j.done);
+  const totalStudiedMin=schedDone.reduce((a,b)=>a+(b.menit||0),0); // menit yang sudah benar-benar dikerjakan
+
+  // Tambah juga dari free timer (studyLog)
+  const timerSec=S.studyLog.filter(l=>l.sid===s.id).reduce((a,b)=>a+b.sec,0);
+  const timerMin=Math.floor(timerSec/60);
+  const totalAllMin=totalStudiedMin+timerMin;
+  const totalH=Math.floor(totalAllMin/60),totalM=totalAllMin%60;
+
+  // Target waktu dari studyPlan
+  const plan=(S.studyPlan||{})[s.id]||null;
+  const hasTarget=plan&&plan.targetMin>0;
+
+  // Hitung target total berdasarkan period — dalam jam+menit
+  let targetTotalMin=0,targetLabel='',targetPct=0,targetH=0,targetM=0;
+  if(hasTarget){
+    targetTotalMin=plan.targetMin;
+    targetH=Math.floor(targetTotalMin/60);
+    targetM=targetTotalMin%60;
+    const periodShort=plan.period==='hari'?'/hari':plan.period==='minggu'?'/minggu':plan.period==='bulan'?'/bulan':' s/d UTBK';
+    targetLabel=`${targetH>0?targetH+'j':''}${targetM>0?targetM+'m':targetH===0?'0m':''}${periodShort}`;
+    targetPct=Math.min(100,Math.round(totalAllMin/targetTotalMin*100));
+  }
+
+  // Jadwal hari ini untuk subtes ini
+  const todaySched=S.schedule.filter(j=>j.sid===s.id&&j.date===today());
+  const plannedMin=todaySched.reduce((a,b)=>a+(b.menit||0),0);
+  const doneMinToday=todaySched.filter(j=>j.done).reduce((a,b)=>a+(b.menit||0),0);
+  const schedPct=plannedMin>0?Math.min(100,Math.round(doneMinToday/plannedMin*100)):0;
+
+  const periodLabelShort=plan?.period==='hari'?'/hari':plan?.period==='minggu'?'/minggu':plan?.period==='bulan'?'/bulan':' total';
+
+  return`<div class="sub-info">
+    <div style="font-size:15px;font-weight:900;color:var(--c9);margin-bottom:14px">${s.ico} ${s.name}</div>
+
+    <!-- BAGIAN 1: WAKTU BELAJAR -->
+    <div style="background:linear-gradient(135deg,var(--g1),#D1FAE5);border:1.5px solid var(--g2);border-radius:16px;padding:13px;margin-bottom:10px">
+      <div style="font-size:10px;font-weight:900;color:var(--g6);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px">⏱️ Waktu Belajar</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:${hasTarget?'10px':'0'}">
+        <div style="flex:1;text-align:center;background:white;border-radius:12px;padding:10px">
+          <div style="font-size:24px;font-weight:900;color:var(--g5)">${totalH}j${totalM}m</div>
+          <div style="font-size:10px;color:var(--c5);font-weight:700">Total Terpelajari</div>
+        </div>
+        ${hasTarget?`<div style="flex:1;text-align:center;background:white;border-radius:12px;padding:10px">
+          <div style="font-size:24px;font-weight:900;color:var(--g6)">${targetH>0?targetH+'j':''}${targetM}m</div>
+          <div style="font-size:10px;color:var(--c5);font-weight:700">Target${periodLabelShort}</div>
+        </div>`:`<div style="flex:1;text-align:center;background:white;border-radius:12px;padding:10px;cursor:pointer;border:1.5px dashed var(--g3)" onclick="openStudyPlanModal()">
+          <div style="font-size:18px;margin-bottom:2px">🎯</div>
+          <div style="font-size:10px;color:var(--g5);font-weight:800">Atur Target →</div>
+        </div>`}
+      </div>
+      ${hasTarget?`<div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:var(--g6);margin-bottom:4px">
+          <span>${totalH}j${totalM}m / ${targetH>0?targetH+'j':''}${targetM}m (${targetPct}%)</span>
+          <span>${targetLabel}</span>
+        </div>
+        <div class="pb-wrap" style="height:8px"><div class="pb-fill pb-green" style="width:${targetPct}%"></div></div>
+        ${targetPct>=100?`<div style="font-size:11px;color:var(--g5);font-weight:800;margin-top:5px;text-align:center">🎉 Target tercapai! Luar biasa!</div>`:''}
+      </div>`:''}
+      ${plan?.style?`<div style="margin-top:8px;font-size:11px;color:var(--g6);font-weight:700;background:white;border-radius:10px;padding:7px">📝 ${plan.style}</div>`:''}
+    </div>
+
+    <!-- Jadwal hari ini untuk subtes ini -->
+    ${plannedMin>0?`<div style="background:${schedPct===100?'var(--g1)':'#FFFBEB'};border:1.5px solid ${schedPct===100?'var(--g2)':'var(--y3)'};border-radius:14px;padding:10px;margin-bottom:10px">
+      <div style="font-size:11px;font-weight:900;color:${schedPct===100?'var(--g6)':'#92400E'};margin-bottom:5px">📅 Jadwal Hari Ini: ${schedPct===100?'✅ Selesai!':'⏳ '+(plannedMin-doneMinToday)+' mnt lagi'}</div>
+      <div class="pb-wrap" style="height:7px;margin-bottom:5px"><div class="pb-fill ${schedPct===100?'pb-green':'pb-yellow'}" style="width:${schedPct}%"></div></div>
+      <div style="font-size:10px;color:var(--c5);font-weight:700">${doneMinToday}/${plannedMin} menit selesai (${schedPct}%)</div>
+    </div>`:''}
+
+    <!-- BAGIAN 2: PROGRES TOPIK (terpisah, hanya tracking catatan) -->
+    <div style="background:linear-gradient(135deg,var(--p1),#FFF0FB);border:1.5px solid var(--p2);border-radius:16px;padding:13px;margin-bottom:10px">
+      <div style="font-size:10px;font-weight:900;color:var(--p6);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px">📌 Progres Topik</div>
+      <div style="font-size:11px;color:var(--c5);margin-bottom:10px;line-height:1.5">Catatan pribadi kamu — topik mana yang sudah, sedang, atau belum dipelajari:</div>
+      <div class="pb-wrap" style="height:9px;margin-bottom:7px"><div class="pb-fill pb-pink" style="width:${topPct}%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--c5);font-weight:700;margin-bottom:10px">
+        <span>${done}/${tops.length} topik selesai · ${proses} proses</span><span>${topPct}%</span>
+      </div>
+      <div class="stats3">
+        <div class="stat3-item" style="background:var(--g1)"><div class="stat3-n" style="color:var(--g6)">${done}</div><div class="stat3-l" style="color:var(--g6)">Selesai</div></div>
+        <div class="stat3-item" style="background:#FFF3B0"><div class="stat3-n" style="color:#92400E">${proses}</div><div class="stat3-l" style="color:#92400E">Proses</div></div>
+        <div class="stat3-item" style="background:var(--c1)"><div class="stat3-n" style="color:var(--c5)">${tops.length-done-proses}</div><div class="stat3-l" style="color:var(--c5)">Belum</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="topics-hd">
+    <span class="section-t">📌 Topik ${s.short}</span>
+    <button class="btn-pill btn-pink" style="padding:7px 13px;font-size:11px" onclick="openAddTopic('${s.id}')">+ Tambah</button>
+  </div>
+  ${tops.length?tops.map(t=>renderTopic(t,s.id)).join(''):`<div class="empty"><div class="empty-ico">📋</div><div class="empty-t">Belum ada topik</div><div class="empty-s">Tambahkan topik yang perlu dipelajari</div></div>`}`;
+}
+
+function renderTopic(t,sid){
+  const sl=[{k:'belum',l:'⬜ Belum'},{k:'proses',l:'🔄 Proses'},{k:'selesai',l:'✅ Selesai'}];
+  return`<div class="topic-card">
+    <div class="topic-top">
+      <span class="topic-name">${t.name}</span>
+      <div class="topic-acts">
+        <button class="btn-ta btn-ta-e" onclick="editTopic('${t.id}','${sid}')">✏️</button>
+        <button class="btn-ta btn-ta-d" onclick="delTopic('${t.id}','${sid}')">🗑️</button>
+      </div>
+    </div>
+    <div class="status-row">${sl.map(s=>`<span class="s-badge s-${s.k} ${t.status===s.k?'act':''}" onclick="setTopicSt('${t.id}','${sid}','${s.k}')">${s.l}</span>`).join('')}</div>
+    <textarea class="topic-note" placeholder="Catatan..." onchange="setTopicNote('${t.id}','${sid}',this.value)">${t.note||''}</textarea>
+  </div>`;
+}
+
+window.switchSub=idx=>{
+  S.subtes=idx;
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  const p=$('subPanel');if(p)p.innerHTML=renderSubPanel(idx);
+  const ti=$('timerInfo');if(ti)ti.textContent='Sedang belajar: '+SUBTES[idx].name;
+};
+
+function saveTargets(){
+  S.profile.prodi=$('inProdi')?.value.trim()||S.profile.prodi;
+  S.profile.univ=$('inUniv')?.value.trim()||S.profile.univ;
+  persist('profile');toast('Target tersimpan! 🎯','ok');renderBelajar();
+}
+window.saveTargets=saveTargets;
+
+// ── RENCANA BELAJAR PRIBADI ──
+function openStudyPlanModal(){
+  const plan=S.studyPlan||{};
+  // Hitung sisa hari ke UTBK
+  const sisaHari=Math.max(1,Math.ceil((new Date('2026-04-21')-new Date())/86400000));
+  const sisaMinggu=Math.ceil(sisaHari/7);
+  const sisaBulan=Math.ceil(sisaHari/30);
+
+  openModal(`<h2 class="modal-t">⚡ Atur Target Waktu Belajar</h2>
+    <div style="font-size:12px;color:var(--c5);margin-bottom:6px;line-height:1.6">Atur sendiri target waktu belajar untuk tiap subtes. Kamu bebas pilih mau target per hari, per minggu, per bulan, atau total sampai UTBK. 🎯</div>
+    <div style="background:var(--p1);border:1.5px solid var(--p2);border-radius:12px;padding:10px;margin-bottom:14px;font-size:11px;color:var(--p6);font-weight:700">
+      📅 Sisa waktu UTBK: <strong>${sisaHari} hari</strong> (${sisaMinggu} minggu · ${sisaBulan} bulan)
+    </div>
+    ${SUBTES.map(s=>{
+      const p=plan[s.id]||{priority:0,targetMin:0,period:'hari',style:''};
+      return`<div style="background:var(--c1);border-radius:16px;padding:14px;margin-bottom:10px;border:1.5px solid var(--c2)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <span style="font-size:22px">${s.ico}</span>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:900;color:var(--c9)">${s.name}</div>
+            <div style="font-size:10px;color:var(--c5);font-weight:600">${s.short}</div>
+          </div>
+          <select id="sp_pri_${s.id}" style="border:1.5px solid var(--c2);border-radius:10px;padding:6px 8px;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;background:white;outline:none;color:var(--c7)">
+            <option value="0" ${p.priority===0?'selected':''}>— Prioritas</option>
+            <option value="1" ${p.priority===1?'selected':''}>🟢 Ringan</option>
+            <option value="2" ${p.priority===2?'selected':''}>🟡 Sedang</option>
+            <option value="3" ${p.priority===3?'selected':''}>🔴 Utama</option>
+          </select>
+        </div>
+        <div style="font-size:10px;font-weight:800;color:var(--c7);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">⏱️ Target Waktu Belajar</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px">
+          <div>
+            <div style="font-size:10px;color:var(--c5);font-weight:700;margin-bottom:4px">Jam</div>
+            <input id="sp_jam_${s.id}" type="number" min="0" max="999" value="${Math.floor((p.targetMin||0)/60)||''}" placeholder="0" style="width:100%;border:1.5px solid var(--c2);border-radius:10px;padding:9px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;background:white;outline:none;color:var(--c9);text-align:center"/>
+          </div>
+          <div>
+            <div style="font-size:10px;color:var(--c5);font-weight:700;margin-bottom:4px">Menit</div>
+            <input id="sp_min_${s.id}" type="number" min="0" max="59" value="${(p.targetMin||0)%60||''}" placeholder="0" style="width:100%;border:1.5px solid var(--c2);border-radius:10px;padding:9px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;background:white;outline:none;color:var(--c9);text-align:center"/>
+          </div>
+          <div>
+            <div style="font-size:10px;color:var(--c5);font-weight:700;margin-bottom:4px">Kurun waktu</div>
+            <select id="sp_per_${s.id}" style="width:100%;border:1.5px solid var(--c2);border-radius:10px;padding:9px;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;background:white;outline:none;color:var(--c7)">
+              <option value="hari" ${(p.period||'hari')==='hari'?'selected':''}>Per Hari</option>
+              <option value="minggu" ${p.period==='minggu'?'selected':''}>Per Minggu</option>
+              <option value="bulan" ${p.period==='bulan'?'selected':''}>Per Bulan</option>
+              <option value="utbk" ${p.period==='utbk'?'selected':''}>s/d UTBK</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--c5);font-weight:700;margin-bottom:4px">📝 Catatan gaya belajar (opsional)</div>
+          <input id="sp_sty_${s.id}" type="text" value="${p.style||''}" placeholder="e.g. fokus soal logika, baca modul dulu..." style="width:100%;border:1.5px solid var(--c2);border-radius:10px;padding:8px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:600;background:white;outline:none;color:var(--c7)"/>
+        </div>
+      </div>`;
+    }).join('')}
+    <div class="modal-btns"><button class="btn-mc">Batal</button><button class="btn-ms">💾 Simpan Rencana</button></div>`,
+  ()=>{
+    const newPlan={};
+    const sisaHari2=Math.max(1,Math.ceil((new Date('2026-04-21')-new Date())/86400000));
+    SUBTES.forEach(s=>{
+      const pri=Number(document.getElementById('sp_pri_'+s.id)?.value||0);
+      const jam=Number(document.getElementById('sp_jam_'+s.id)?.value||0);
+      const mnt=Number(document.getElementById('sp_min_'+s.id)?.value||0);
+      const min=(jam*60)+mnt; // total dalam menit
+      const per=document.getElementById('sp_per_'+s.id)?.value||'hari';
+      const sty=document.getElementById('sp_sty_'+s.id)?.value.trim()||'';
+      newPlan[s.id]={priority:pri,targetMin:min,period:per,style:sty};
+    });
+    S.studyPlan=newPlan;save('studyPlan',S.studyPlan);
+    closeModal();renderBelajar();toast('Rencana belajar tersimpan! ⚡','ok');
+  });
+}
+window.openStudyPlanModal=openStudyPlanModal;
+
+// ── JADWAL BELAJAR ──
+function openAddSchedule(){
+  openModal(`<h2 class="modal-t">📅 Tambah Jadwal Belajar</h2>
+    <div class="modal-sec"><label>Subtes</label>
+      <select class="modal-inp" id="mSid">${SUBTES.map(s=>`<option value="${s.id}">${s.ico} ${s.name}</option>`).join('')}</select>
+    </div>
+    <div class="modal-sec"><label>Durasi (menit)</label>
+      <input class="modal-inp" id="mSmenit" type="number" min="5" max="480" placeholder="60" value="60"/>
+    </div>
+    <div class="modal-sec"><label>Tanggal</label>
+      <input class="modal-inp" id="mSdate" type="date" value="${today()}"/>
+    </div>
+    <div class="modal-sec"><label>Catatan (opsional)</label>
+      <input class="modal-inp" id="mSnote" placeholder="Fokus topik apa hari ini..."/>
+    </div>
+    <div class="modal-btns"><button class="btn-mc">Batal</button><button class="btn-ms">+ Tambah Jadwal</button></div>`,
+  ()=>{
+    const sid=$('mSid').value,menit=Number($('mSmenit').value||60);
+    const date=$('mSdate').value,note=$('mSnote').value.trim();
+    if(!sid||!menit)return toast('Isi semua field!','err');
+    S.schedule.push({id:uid(),sid,menit,date,note,done:false});persist('schedule');
+    closeModal();renderBelajar();toast('Jadwal ditambahkan! 📅','ok');
+  });
+}
+window.openAddSchedule=openAddSchedule;
+
+function toggleSchedule(id){
+  const s=S.schedule.find(x=>x.id===id);if(!s)return;
+  s.done=!s.done;persist('schedule');
+  if(s.done){
+    const log={id:uid(),date:today(),sid:s.sid,sec:s.menit*60};
+    S.studyLog.push(log);persist('studyLog');
+    toast('✅ Sesi belajar selesai! Keren!','ok');
+  }else{toast('Jadwal dibatalkan');}
+  renderBelajar();
+}
+window.toggleSchedule=toggleSchedule;
+
+function delSchedule(id){
+  S.schedule=S.schedule.filter(x=>x.id!==id);persist('schedule');renderBelajar();toast('Dihapus!');
+}
+window.delSchedule=delSchedule;
+
+// ── COUNTDOWN BELAJAR ──
+function startCountdown(schedId){
+  const s=S.schedule.find(x=>x.id===schedId);if(!s)return;
+  // Jika sudah selesai, langsung toggle saja
+  if(s.done){toast('Sesi ini sudah selesai! ✅','ok');return;}
+  const sub=SUBTES.find(x=>x.id===s.sid)||{ico:'📚',name:s.sid};
+  const totalSec=s.menit*60;
+  let remaining=totalSec;
+
+  // Hapus overlay lama jika ada
+  const old=document.getElementById('cdOverlay');if(old)old.remove();
+  clearInterval(window._cdTimer);
+
+  const overlay=document.createElement('div');
+  overlay.id='cdOverlay';
+  overlay.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;z-index:9000;background:linear-gradient(160deg,#FFE4F1,#FFF0F5 40%,#E8FAF0);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:40px 32px;overflow:hidden';
+
+  function closeCd(){
+    clearInterval(window._cdTimer);
+    window._cdPaused=false;
+    const ov=document.getElementById('cdOverlay');
+    if(ov)ov.remove();
+  }
+
+  function renderCd(){
+    const h=Math.floor(remaining/3600),m=Math.floor((remaining%3600)/60),sc=remaining%60;
+    const pct=Math.max(0,Math.round((1-remaining/totalSec)*100));
+    const isPaused=window._cdPaused;
+    const timerEl=document.getElementById('cdTimerNum');
+    const pctEl=document.getElementById('cdPct');
+    const pbEl=document.getElementById('cdPb');
+    if(timerEl){
+      timerEl.textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sc).padStart(2,'0')}`;
+      if(pctEl)pctEl.textContent=pct+'% selesai';
+      if(pbEl)pbEl.style.width=pct+'%';
+      const pbtn=document.getElementById('cdPauseBtn');
+      if(pbtn)pbtn.textContent=isPaused?'▶ Lanjut':'⏸ Pause';
+    } else {
+      // First render
+      overlay.innerHTML=`
+        <div style="font-size:52px;margin-bottom:10px">${sub.ico}</div>
+        <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--p6);margin-bottom:4px">${sub.name}</div>
+        <div style="font-size:13px;color:var(--c5);margin-bottom:20px;font-weight:600">${s.note||'Fokus & semangat! 💪'}</div>
+        <div id="cdTimerNum" style="font-size:64px;font-weight:900;color:var(--p6);font-variant-numeric:tabular-nums;line-height:1;letter-spacing:2px;margin-bottom:8px">${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sc).padStart(2,'0')}</div>
+        <div id="cdPct" style="font-size:13px;color:var(--g5);font-weight:800;margin-bottom:16px">${pct}% selesai</div>
+        <div style="width:240px;height:10px;background:var(--c2);border-radius:999px;overflow:hidden;margin-bottom:28px">
+          <div id="cdPb" style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--p4),var(--g4));border-radius:999px;transition:width .8s ease"></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+          <button id="cdPauseBtn" onclick="window._cdTogglePause()" style="padding:12px 22px;border-radius:999px;border:none;background:var(--c2);font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;cursor:pointer;color:var(--c7)">⏸ Pause</button>
+          <button onclick="window._cdFinish()" style="padding:12px 22px;border-radius:999px;border:none;background:linear-gradient(135deg,var(--g4),var(--g6));font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;cursor:pointer;color:white;box-shadow:0 4px 12px rgba(52,178,106,.3)">✅ Selesai</button>
+          <button onclick="window._cdClose()" style="padding:12px 22px;border-radius:999px;border:none;background:#FFE5E5;font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;cursor:pointer;color:#DC2626">✕ Keluar</button>
+        </div>`;
+    }
+  }
+
+  window._cdTogglePause=()=>{
+    if(window._cdPaused){
+      window._cdPaused=false;
+      startTick();
+    } else {
+      window._cdPaused=true;
+      clearInterval(window._cdTimer);
+    }
+    const pbtn=document.getElementById('cdPauseBtn');
+    if(pbtn)pbtn.textContent=window._cdPaused?'▶ Lanjut':'⏸ Pause';
+  };
+
+  window._cdFinish=()=>{
+    closeCd();
+    const item=S.schedule.find(x=>x.id===schedId);
+    if(item&&!item.done){
+      item.done=true;persist('schedule');
+      const log={id:uid(),date:today(),sid:item.sid,sec:item.menit*60};
+      S.studyLog.push(log);persist('studyLog');
+      toast('🎉 Sesi belajar selesai! Keren!','ok');
+    } else {
+      toast('✅ Selesai!','ok');
+    }
+    renderBelajar();
+  };
+
+  window._cdClose=()=>{
+    closeCd();
+    toast('Sesi dibatalkan','');
+  };
+
+  function startTick(){
+    window._cdTimer=setInterval(()=>{
+      if(!window._cdPaused){
+        remaining--;
+        renderCd();
+        if(remaining<=0){
+          clearInterval(window._cdTimer);
+          window._cdFinish();
+        }
+      }
+    },1000);
+  }
+
+  window._cdPaused=false;
+  document.body.appendChild(overlay);
+  renderCd(); // initial full render
+  startTick();
+}
+window.startCountdown=startCountdown;
+
+// Legacy — kept for safety but not used by buttons anymore
+function finishCountdown(schedId){
+  clearInterval(window._cdTimer);
+  const ov=document.getElementById('cdOverlay');if(ov)ov.remove();
+  toggleSchedule(schedId);
+}
+window.finishCountdown=finishCountdown;
+
+// ── SARAN BELAJAR ──
+function openSaranBelajar(){
+  const plan=S.studyPlan||{};
+  const analysis=SUBTES.map(s=>{
+    const tops=S.topics[s.id]||[];
+    const done=tops.filter(t=>t.status==='selesai').length;
+    const topPct=tops.length?Math.round(done/tops.length*100):0;
+    // Waktu terpelajari = jadwal selesai + timer bebas
+    const schedMin=S.schedule.filter(j=>j.sid===s.id&&j.done).reduce((a,b)=>a+b.menit,0);
+    const timerSec=S.studyLog.filter(l=>l.sid===s.id).reduce((a,b)=>a+b.sec,0);
+    const totalMin=schedMin+Math.floor(timerSec/60);
+    const userPlan=plan[s.id]||null;
+    const targetMin=userPlan?.targetMin||0;
+    const period=userPlan?.period||'hari';
+    const timePct=targetMin>0?Math.min(100,Math.round(totalMin/targetMin*100)):null;
+    return{...s,topPct,done,total:tops.length,totalMin,targetMin,period,timePct};
+  }).sort((a,b)=>a.topPct-b.topPct);
+
+  const cards=analysis.map(s=>{
+    const periodLabel=s.period==='hari'?'/hari':s.period==='minggu'?'/minggu':s.period==='bulan'?'/bulan':' s/d UTBK';
+    const lvl=s.topPct<30?'Kritis':s.topPct<60?'Perlu Ditingkatkan':s.topPct<85?'Cukup Baik':'Excellent';
+    const color=s.topPct<30?'var(--p1)':s.topPct<60?'#FFFBEB':s.topPct<85?'var(--g1)':'#E0F7FA';
+    const border=s.topPct<30?'var(--p3)':s.topPct<60?'var(--y3)':s.topPct<85?'var(--g3)':'#80DEEA';
+    const saranTopik=s.topPct<30?`Topik butuh perhatian ekstra. Mulai dari konsep dasar ${s.name} dulu.`
+      :s.topPct<60?`Sudah ada progres topik. Lanjutkan dan tandai topik yang masih 'proses'.`
+      :s.topPct<85?`Bagus! Fokus selesaikan topik yang masih dalam proses.`
+      :`Luar biasa! Pertahankan dengan review berkala.`;
+    const saranWaktu=s.targetMin>0
+      ?(s.timePct>=100?`Target waktu belajar sudah tercapai (${s.totalMin}/${s.targetMin} mnt). `
+        :`Baru ${s.totalMin}/${s.targetMin} mnt${periodLabel}. Tambahkan jadwal belajar!`)
+      :`Belum ada target waktu. Atur target di Rencana Belajarku.`;
+    return`<div style="background:${color};border:1.5px solid ${border};border-radius:16px;padding:14px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <span style="font-size:22px">${s.ico}</span>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:900;color:var(--c9)">${s.name}</div>
+          <div style="font-size:10px;color:var(--c5);font-weight:700">${s.done}/${s.total} topik · ${Math.floor(s.totalMin/60)}j${s.totalMin%60}m terpelajari</div>
+        </div>
+        <span style="font-size:10px;font-weight:900;padding:4px 9px;border-radius:999px;background:white;color:${s.topPct<30?'var(--p6)':s.topPct<60?'#92400E':s.topPct<85?'var(--g6)':'#00838F'}">${lvl}</span>
+      </div>
+      <div class="pb-wrap" style="height:7px;margin-bottom:7px"><div class="pb-fill ${s.topPct<30?'pb-pink':s.topPct<60?'pb-yellow':'pb-green'}" style="width:${s.topPct}%"></div></div>
+      <div style="font-size:11px;color:var(--c7);line-height:1.6;margin-bottom:5px">📌 Topik: ${saranTopik}</div>
+      <div style="font-size:11px;color:var(--c7);line-height:1.6">⏱️ Waktu: ${saranWaktu}</div>
+    </div>`;
+  }).join('');
+
+  openModal(`<h2 class="modal-t">💡 Analisis & Saran Belajar</h2>
+    <div style="font-size:12px;color:var(--c5);margin-bottom:14px">Progres topik & waktu belajar berdasarkan targetmu:</div>
+    ${cards}
+    <div class="modal-btns"><button class="btn-mc">Tutup</button></div>`);
+}
+window.openSaranBelajar=openSaranBelajar;
+
+// Topic CRUD
+function openAddTopic(sid){
+  openModal(`<h2 class="modal-t">📌 Tambah Topik</h2>
+    <div class="modal-sec"><label>Nama Topik</label><input class="modal-inp" id="mTname" placeholder="Silogisme, Geometri..."/></div>
+    <div class="modal-sec"><label>Catatan Awal</label><textarea class="modal-inp" id="mTnote" placeholder="Referensi buku, link..."></textarea></div>
+    <div class="modal-btns"><button class="btn-mc">Batal</button><button class="btn-ms">+ Tambah</button></div>`,
+  ()=>{
+    const name=$('mTname').value.trim(),note=$('mTnote').value.trim();
+    if(!name)return toast('Nama kosong!','err');
+    if(!S.topics[sid])S.topics[sid]=[];
+    S.topics[sid].push({id:uid(),name,note,status:'belum',subtesId:sid});
+    persist('topics');closeModal();$('subPanel').innerHTML=renderSubPanel(S.subtes);toast('Topik ditambahkan! 📌','ok');
+  });
+}
+window.openAddTopic=openAddTopic;
+
+function editTopic(tid,sid){
+  const t=S.topics[sid]?.find(x=>x.id===tid);if(!t)return;
+  openModal(`<h2 class="modal-t">✏️ Edit Topik</h2>
+    <div class="modal-sec"><label>Nama</label><input class="modal-inp" id="mEn" value="${t.name}"/></div>
+    <div class="modal-sec"><label>Catatan</label><textarea class="modal-inp" id="mEno">${t.note||''}</textarea></div>
+    <div class="modal-btns"><button class="btn-mc">Batal</button><button class="btn-ms">💾 Simpan</button></div>`,
+  ()=>{
+    const name=$('mEn').value.trim();if(!name)return toast('Kosong!','err');
+    t.name=name;t.note=$('mEno').value.trim();persist('topics');
+    closeModal();$('subPanel').innerHTML=renderSubPanel(S.subtes);toast('Diperbarui!','ok');
+  });
+}
+window.editTopic=editTopic;
+
+function delTopic(tid,sid){
+  if(!confirm('Hapus topik?'))return;
+  S.topics[sid]=S.topics[sid]?.filter(t=>t.id!==tid)||[];
+  persist('topics');$('subPanel').innerHTML=renderSubPanel(S.subtes);toast('Dihapus!');
+}
+window.delTopic=delTopic;
+
+function setTopicSt(tid,sid,st){
+  const t=S.topics[sid]?.find(x=>x.id===tid);if(!t)return;
+  t.status=st;persist('topics');$('subPanel').innerHTML=renderSubPanel(S.subtes);
+  toast(st==='selesai'?'✅ Topik selesai! Keren!':'Status diperbarui!',st==='selesai'?'ok':'');
+}
+window.setTopicSt=setTopicSt;
+
+function setTopicNote(tid,sid,note){
+  const t=S.topics[sid]?.find(x=>x.id===tid);if(!t)return;
+  t.note=note;persist('topics');
+}
+window.setTopicNote=setTopicNote;
+
+// Timer
+function tStart(){if(S.timerOn)return;S.timerOn=true;const st=Date.now()-S.timerSec*1000;S.timerInt=setInterval(()=>{S.timerSec=Math.floor((Date.now()-st)/1000);const el=$('timerD');if(el)el.textContent=fmtTimer(S.timerSec);},500)}
+function tStop(){
+  if(!S.timerOn)return;
+  clearInterval(S.timerInt);S.timerOn=false;
+  if(S.timerSec>60){
+    const sub=SUBTES[S.subtes];
+    const log={id:uid(),date:today(),sid:sub.id,sec:S.timerSec};
+    S.studyLog.push(log);persist('studyLog');
+    toast(`⏱️ ${fmtTimer(S.timerSec)} dicatat ke ${sub.short}!`,'ok');
+    // Refresh sub panel if open
+    const sp=$('subPanel');if(sp)sp.innerHTML=renderSubPanel(S.subtes);
+  }
+}
+function tReset(){clearInterval(S.timerInt);S.timerOn=false;S.timerSec=0;const el=$('timerD');if(el)el.textContent='00:00:00';}
+window.tStart=tStart;window.tStop=tStop;window.tReset=tReset;
+
+// ══════════════════════════════════════
+//  TRYOUT
+// ══════════════════════════════════════
+function renderTryout(){
+  const sorted=[...S.tryouts].reverse();
+  const maxSc=S.config?.maxScore||200;
+  const maxTotal=maxSc*SUBTES.length;
+  const targetTotal=S.config?.targetScore||700;
+  const avg=sorted.length?Math.round(sorted.reduce((a,b)=>a+(b.total||0),0)/sorted.length):0;
+  const best=sorted.length?Math.max(...sorted.map(t=>t.total||0)):0;
+  const last=sorted[0]||null;
+  const prev=sorted[1]||null;
+  const trend=last&&prev?(last.total>prev.total?'up':last.total<prev.total?'down':'same'):null;
+
+  $('pageContent').innerHTML=`<div class="pw pe">
+    <div class="to-top">
+      <div style="font-size:10px;opacity:.8;font-weight:800;letter-spacing:1px;margin-bottom:4px">📝 TRACKING TRY OUT SNBT</div>
+      <div style="display:flex;align-items:baseline;gap:12px">
+        <div style="font-size:21px;font-weight:900;color:white">${sorted.length} Try Out</div>
+        ${trend?`<div style="font-size:13px;font-weight:800;color:${trend==='up'?'#A7F3D0':trend==='down'?'#FCA5A5':'#FDE68A'}">${trend==='up'?'📈 Naik':'📉 Turun'} dari TO sebelumnya</div>`:''}
+      </div>
+      <div style="display:flex;gap:16px;margin-top:8px">
+        <div><div style="font-size:18px;font-weight:900;color:white">${avg}</div><div style="font-size:10px;opacity:.8">Rata-rata</div></div>
+        <div><div style="font-size:18px;font-weight:900;color:#FDE68A">${best}</div><div style="font-size:10px;opacity:.8">Terbaik</div></div>
+        ${last?`<div><div style="font-size:18px;font-weight:900;color:#A7F3D0">${last.total||0}</div><div style="font-size:10px;opacity:.8">Terakhir</div></div>`:''}
+        <div><div style="font-size:18px;font-weight:900;color:#FDE68A">${targetTotal}</div><div style="font-size:10px;opacity:.8">Target</div></div>
+      </div>
+    </div>
+
+    ${sorted.length>=2?renderChart():''}
+    ${sorted.length>=1?renderSubtesRadar(sorted[0]):''}
+
+    <button class="btn-full pink" onclick="openAddTO()">+ Catat Hasil Try Out</button>
+
+    ${sorted.length>=1?`<div class="card" style="margin-bottom:14px;border-color:var(--p2)">
+      <div class="section-t" style="margin-bottom:4px">📊 Skor Per Subtes (TO Terbaru)</div>
+      <div style="font-size:11px;color:var(--c5);margin-bottom:12px">Berdasarkan: ${sorted[0].name} · ${sorted[0].date||''}</div>
+      ${SUBTES.map(s=>{
+        const sc=sorted[0]['sc_'+s.id]||0;
+        const toMaxSc=sorted[0].maxScore||maxSc;
+        const pct=Math.min(100,Math.round(sc/toMaxSc*100));
+        const lvl=pct>=80?'Sangat Baik':pct>=65?'Baik':pct>=50?'Cukup':'Perlu Ditingkatkan';
+        const clr=pct>=80?'var(--g5)':pct>=65?'#1E8F4E':pct>=50?'#92400E':'var(--p6)';
+        return`<div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <span style="font-size:11px;font-weight:800;color:var(--c7)">${s.ico} ${s.short}</span>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="font-size:10px;font-weight:800;color:${clr}">${lvl}</span>
+              <span style="font-size:13px;font-weight:900;color:${clr}">${sc}<span style="font-size:9px;color:var(--c5)">/${toMaxSc}</span></span>
+            </div>
+          </div>
+          <div class="pb-wrap" style="height:7px"><div class="pb-fill" style="width:${pct}%;background:${s.color}"></div></div>
+        </div>`;}).join('')}
+    </div>`:''}
+
+    ${sorted.length>=2?`<div class="card" style="margin-bottom:14px">
+      <div class="section-t" style="margin-bottom:12px">🔍 Analisis Terakhir vs Sebelumnya</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+        ${SUBTES.map(s=>{
+          const cur=last['sc_'+s.id]||0,prv=prev['sc_'+s.id]||0,diff=cur-prv;
+          return`<div style="text-align:center;padding:8px 4px;border-radius:12px;background:${diff>0?'var(--g1)':diff<0?'#FFF0F5':'var(--c1)'}">
+            <div style="font-size:10px;font-weight:800;color:var(--c5)">${s.short}</div>
+            <div style="font-size:15px;font-weight:900;color:${diff>0?'var(--g5)':diff<0?'var(--p6)':'var(--c5)'}">${cur}</div>
+            <div style="font-size:9px;font-weight:800;color:${diff>0?'var(--g5)':diff<0?'var(--p6)':'var(--c5)'}">${diff>0?'+'+diff:diff===0?'=':diff}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`:''}
+
+    ${sorted.length>=1?renderSaranTO(sorted[0],sorted[1]||null):''}
+
+    ${sorted.length?`<div class="section-t" style="margin-bottom:10px">📋 Riwayat Try Out</div>`:''}
+    ${sorted.length?sorted.map(t=>{
+      const toMax=(t.maxScore||maxSc)*SUBTES.length;
+      const r=(t.total||0)>=targetTotal?'ok':(t.total||0)>=(targetTotal*0.7)?'mid':'low';
+      const rl=r==='ok'?'🌟 Luar Biasa!':r==='mid'?'💪 Cukup Baik':'📈 Perlu Latihan';
+      return`<div class="to-card" onclick="openTODetail('${t.id}')" style="cursor:pointer">
+        <div class="to-hd"><div class="to-name">${t.name}</div>
+          <div style="display:flex;gap:6px;align-items:center"><div class="to-date">${t.date||''}</div>
+          <button onclick="event.stopPropagation();delTO('${t.id}')" style="background:none;border:none;cursor:pointer;font-size:14px;color:var(--c3)">🗑️</button></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px">
+          <div><div class="to-total">${t.total||0}</div><div style="font-size:10px;color:var(--c5)">/${toMax}</div></div>
+          <div style="flex:1"><div class="pb-wrap"><div class="pb-fill pb-pink" style="width:${Math.min(100,((t.total||0)/toMax)*100)}%"></div></div></div>
+        </div>
+        <div class="to-sub-grid">${SUBTES.map(s=>`<div class="to-sub-it"><div class="to-sub-nm">${s.short}</div><div class="to-sub-sc">${t['sc_'+s.id]||0}</div></div>`).join('')}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+          <span class="badge ${r==='ok'?'badge-green':r==='mid'?'badge-yellow':'badge-pink'}">${rl}</span>
+          <span style="font-size:10px;color:var(--c3);font-weight:700">Ketuk untuk detail →</span>
+        </div>
+      </div>`;}).join(''):`<div class="empty"><div class="empty-ico">📝</div><div class="empty-t">Belum ada try out</div><div class="empty-s">Catat hasil try out SNBT-mu!</div></div>`}
+  </div>`;
+}
+
+function renderSubtesRadar(to){
+  if(!to)return'';
+  const maxScore=to.maxScore||S.config?.maxScore||200;
+  return`<div class="chart-wrap" style="margin-bottom:14px">
+    <div class="section-t" style="margin-bottom:10px">📊 Profil Skor TO Terbaru — ${to.name}</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">
+      ${SUBTES.map(s=>{const sc=to['sc_'+s.id]||0,pct=Math.round(sc/maxScore*100);
+        return`<div style="text-align:center">
+          <div style="font-size:10px;font-weight:800;color:var(--c5);margin-bottom:4px">${s.ico} ${s.short}</div>
+          <div style="height:60px;background:var(--c2);border-radius:8px;overflow:hidden;position:relative;display:flex;align-items:flex-end">
+            <div style="width:100%;height:${pct}%;background:${s.color};border-radius:8px;transition:height .8s ease"></div>
+          </div>
+          <div style="font-size:12px;font-weight:900;color:var(--c9);margin-top:3px">${sc}</div>
+        </div>`;}).join('')}
+    </div>
+    <div style="background:var(--p1);border-radius:12px;padding:10px">
+      <div style="font-size:11px;font-weight:900;color:var(--p6);margin-bottom:4px">💡 Subtes terendah:</div>
+      <div style="font-size:12px;color:var(--c7);font-weight:700">${SUBTES.slice().sort((a,b)=>(to['sc_'+a.id]||0)-(to['sc_'+b.id]||0)).slice(0,2).map(s=>`${s.ico} ${s.name} (${to['sc_'+s.id]||0})`).join(' & ')} — perlu ditingkatkan!</div>
+    </div>
+  </div>`;
+}
+
+function renderChart(){
+  const data=[...S.tryouts].slice(-8);
+  const w=330,h=130,pd=28,scores=data.map(d=>d.total||0);
+  const mn=Math.min(...scores,0),mx=Math.max(...scores,100);
+  const xs=(w-pd*2)/Math.max(data.length-1,1),ys=(h-pd*2)/(mx-mn||1);
+  const pts=data.map((d,i)=>({x:pd+i*xs,y:h-pd-(d.total-mn)*ys}));
+  const path=pts.map((p,i)=>`${i?'L':'M'}${p.x},${p.y}`).join(' ');
+  const area=`M${pd},${h-pd} ${pts.map(p=>`L${p.x},${p.y}`).join(' ')} L${pts[pts.length-1].x},${h-pd} Z`;
+  return`<div class="chart-wrap"><div class="section-t" style="margin-bottom:10px">📈 Grafik Perkembangan Skor</div>
+    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:130px">
+      <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF85B3" stop-opacity=".35"/><stop offset="100%" stop-color="#FF85B3" stop-opacity="0"/></linearGradient></defs>
+      <path d="${area}" fill="url(#cg)"/>
+      <path d="${path}" fill="none" stroke="#FF5C9D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      ${pts.map((p,i)=>`<circle cx="${p.x}" cy="${p.y}" r="4" fill="#FF5C9D" stroke="white" stroke-width="2"/>
+      <text x="${p.x}" y="${p.y-8}" text-anchor="middle" font-size="9" fill="#888" font-family="Nunito">${scores[i]}</text>`).join('')}
+    </svg>
+  </div>`;
+}
+
+function renderSaranTO(lastTO,prevTO){
+  const maxSc=lastTO.maxScore||S.config?.maxScore||200;
+  const t80=Math.round(maxSc*0.8),t65=Math.round(maxSc*0.65),t50=Math.round(maxSc*0.5);
+  const analysis=SUBTES.map(s=>{
+    const sc=lastTO['sc_'+s.id]||0;
+    const prevSc=prevTO?(prevTO['sc_'+s.id]||0):null;
+    const diff=prevSc!==null?sc-prevSc:null;
+    const pct=Math.round(sc/maxSc*100);
+    const lvl=pct>=80?'Sangat Baik':pct>=65?'Baik':pct>=50?'Cukup':'Perlu Ditingkatkan';
+    const priority=pct<50?1:pct<65?2:pct<80?3:4;
+    return{...s,sc,prevSc,diff,lvl,priority,pct};
+  }).sort((a,b)=>a.priority-b.priority||a.sc-b.sc);
+
+  return`<div class="card" style="margin-bottom:14px;border-color:var(--p2)">
+    <div class="section-t" style="margin-bottom:4px">💡 Saran untuk TO Berikutnya</div>
+    <div style="font-size:11px;color:var(--c5);margin-bottom:12px">Analisis berdasarkan TO terbaru: ${lastTO.name}</div>
+    ${analysis.map((s)=>{
+      const bg=s.priority===1?'#FFF0F5':s.priority===2?'#FFFBEB':s.priority===3?'var(--g1)':'#E0F7FA';
+      const bc=s.priority===1?'var(--p3)':s.priority===2?'var(--y3)':s.priority===3?'var(--g3)':'#80DEEA';
+      const clr=s.priority===1?'var(--p6)':s.priority===2?'#92400E':s.priority===3?'var(--g6)':'#00838F';
+      const label=s.priority===1?'🔴 Kritis':s.priority===2?'🟡 Perlu Naik':s.priority===3?'🟢 Cukup':'⭐ Excellent';
+      const saran=s.priority===1?`Fokus utama! Pelajari materi dasar ${s.name} dan kerjakan lebih banyak soal latihan. Target minimal ${t50} di TO berikutnya.`
+        :s.priority===2?`Sudah lumayan, tapi masih bisa ditingkatkan. Identifikasi tipe soal yang sering salah dan latih lebih intens. Target ${t65}+.`
+        :s.priority===3?`Progres bagus! Pertahankan dengan latihan soal rutin. Coba kejar nilai ${t80}+.`
+        :`Luar biasa! Jaga konsistensi dan bantu tingkatkan subtes lain.`;
+      const diffClr=s.diff>0?'var(--g5)':s.diff<0?'var(--p6)':'var(--c5)';
+      const diffStr=s.diff!==null?(' · <span style="color:'+diffClr+'">'+(s.diff>0?'↑+'+s.diff:s.diff<0?'↓'+s.diff:'→')+'</span>'):'';
+      return`<div style="background:${bg};border:1.5px solid ${bc};border-radius:14px;padding:12px;margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <span style="font-size:20px">${s.ico}</span>
+          <div style="flex:1">
+            <div style="font-size:12px;font-weight:900;color:var(--c9)">${s.name}</div>
+            <div style="font-size:10px;color:var(--c5);font-weight:700">Skor: <span style="color:${clr};font-size:12px;font-weight:900">${s.sc}</span>/${maxSc} (${s.pct}%)${diffStr}</div>
+          </div>
+          <span style="font-size:9px;font-weight:900;padding:3px 8px;border-radius:999px;background:white;color:${clr}">${label}</span>
+        </div>
+        <div style="font-size:11px;color:var(--c7);line-height:1.6">💡 ${saran}</div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+window.renderSaranTO=renderSaranTO;
+
+function openTODetail(id){
+  const to=S.tryouts.find(x=>x.id===id);if(!to)return;
+  const maxSc=to.maxScore||S.config?.maxScore||200;
+  const maxTotal=maxSc*SUBTES.length;
+  const worstSub=SUBTES.slice().sort((a,b)=>(to['sc_'+a.id]||0)-(to['sc_'+b.id]||0));
+  const bestSub=SUBTES.slice().sort((a,b)=>(to['sc_'+b.id]||0)-(to['sc_'+a.id]||0));
+  openModal(`<h2 class="modal-t">${to.name}</h2>
+    <div style="font-size:11px;color:var(--c3);margin-bottom:14px">📅 ${to.date||''}</div>
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:48px;font-weight:900;color:var(--p5)">${to.total||0}</div>
+      <div style="font-size:12px;color:var(--c5)">Total Skor / ${maxTotal}</div>
+      <div class="pb-wrap" style="height:10px;margin-top:8px"><div class="pb-fill pb-pink" style="width:${Math.min(100,((to.total||0)/maxTotal)*100)}%"></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px">
+      ${SUBTES.map(s=>`<div style="background:var(--c1);border-radius:12px;padding:10px;display:flex;align-items:center;gap:8px">
+        <span style="font-size:18px">${s.ico}</span>
+        <div><div style="font-size:11px;font-weight:800;color:var(--c5)">${s.short}</div>
+        <div style="font-size:18px;font-weight:900;color:var(--c9)">${to['sc_'+s.id]||0}<span style="font-size:10px;color:var(--c3)">/${maxSc}</span></div></div>
+      </div>`).join('')}
+    </div>
+    <div style="background:var(--g1);border:1.5px solid var(--g2);border-radius:14px;padding:12px;margin-bottom:10px">
+      <div style="font-size:12px;font-weight:900;color:var(--g6);margin-bottom:6px">💪 Kekuatan kamu:</div>
+      <div style="font-size:12px;color:var(--c7)">${bestSub.slice(0,2).map(s=>`${s.ico} ${s.name} (${to['sc_'+s.id]||0})`).join(', ')}</div>
+    </div>
+    <div style="background:var(--p1);border:1.5px solid var(--p2);border-radius:14px;padding:12px;margin-bottom:10px">
+      <div style="font-size:12px;font-weight:900;color:var(--p6);margin-bottom:6px">⚡ Fokus untuk TO berikutnya:</div>
+      <div style="font-size:12px;color:var(--c7)">${worstSub.slice(0,2).map(s=>`${s.ico} ${s.name} (${to['sc_'+s.id]||0})`).join(', ')}</div>
+    </div>
+    ${to.note?`<div style="font-size:12px;color:var(--c5);background:var(--c1);border-radius:12px;padding:10px;margin-bottom:10px">📝 ${to.note}</div>`:''}
+    <div class="modal-btns"><button class="btn-mc">Tutup</button></div>`);
+}
+window.openTODetail=openTODetail;
+
+function openAddTO(){
+  const maxSc=S.config?.maxScore||200;
+  const maxTotal=maxSc*SUBTES.length;
+  openModal(`<h2 class="modal-t">📝 Catat Hasil Try Out</h2>
+    <div class="modal-sec"><label>Nama / Platform Try Out</label><input class="modal-inp" id="mTOn" placeholder="TO Zenius #3, Ruangguru, UTBK Sim..."/></div>
+    <div class="modal-sec"><label>Tanggal</label><input class="modal-inp" id="mTOd" type="date" value="${today()}"/></div>
+    <div class="modal-sec"><label>Skor Per Subtes <span style="color:var(--c3);font-weight:600">(maks ${maxSc} per subtes)</span></label>
+      <div class="sc-grid">${SUBTES.map(s=>`<div class="inp-g"><span class="inp-lbl">${s.ico} ${s.short}</span><input class="modal-inp" id="tos_${s.id}" type="number" min="0" max="${maxSc}" placeholder="0" style="padding:9px"/></div>`).join('')}</div>
+    </div>
+    <div class="modal-sec"><label>Catatan & Evaluasi</label><textarea class="modal-inp" id="mTOnote" placeholder="Apa yang perlu diperbaiki? Mana yang sudah bagus?"></textarea></div>
+    <div class="modal-btns"><button class="btn-mc">Batal</button><button class="btn-ms">💾 Simpan</button></div>`,
+  ()=>{
+    const name=$('mTOn').value.trim(),date=$('mTOd').value,note=$('mTOnote').value.trim();
+    if(!name)return toast('Nama kosong!','err');
+    let d={id:uid(),name,date,note,maxScore:maxSc},total=0;
+    SUBTES.forEach(s=>{const v=Math.min(maxSc,Math.max(0,Number($(`tos_${s.id}`)?.value||0)));d['sc_'+s.id]=v;total+=v;});
+    d.total=total;S.tryouts.push(d);persist('tryouts');
+    closeModal();renderTryout();toast('TO tersimpan! 📊','ok');
+  });
+}
+window.openAddTO=openAddTO;
+
+function delTO(id){
+  if(!confirm('Hapus?'))return;
+  S.tryouts=S.tryouts.filter(t=>t.id!==id);persist('tryouts');renderTryout();toast('Dihapus!');
+}
+window.delTO=delTO;
+
+//  DIARY
+// ══════════════════════════════════════
+function renderDiary(){
+  const sorted=[...S.diary].reverse();
+  const filtered=S.diaryFilter==='all'?sorted:sorted.filter(d=>d.mood===S.diaryFilter);
+  $('pageContent').innerHTML=`<div class="pw pe">
+    <div class="diary-top">
+      <div style="font-size:10px;opacity:.8;font-weight:800;letter-spacing:1px;margin-bottom:4px">💌 DIARY BELAJAR</div>
+      <div style="font-size:21px;font-weight:900;color:white">${sorted.length} Catatan</div>
+      <div style="font-size:12px;opacity:.8">Curhat & Refleksi Harian</div>
+    </div>
+    <button class="btn-full soft" onclick="openAddDiary()">+ Tulis Diary Hari Ini 💌</button>
+    <div class="mood-filter">
+      <button class="mood-btn ${S.diaryFilter==='all'?'active':''}" onclick="setDF('all')">🌸 Semua</button>
+      ${MOODS.map(m=>`<button class="mood-btn ${S.diaryFilter===m.e?'active':''}" onclick="setDF('${m.e}')">${m.e} ${m.n}</button>`).join('')}
+    </div>
+    ${filtered.length?filtered.map(d=>`
+      <div class="diary-card" onclick="openDiaryDetail('${d.id}')">
+        <div class="diary-hd"><span class="diary-mood">${d.mood||'😊'}</span><span class="diary-date">${d.date||''}</span></div>
+        <div class="diary-title">${d.title||'Tanpa judul'}</div>
+        <div class="diary-prev">${d.content||''}</div>
+        ${d.tags?.length?`<div class="diary-tags">${d.tags.map(t=>`<span class="badge badge-pink">#${t}</span>`).join('')}</div>`:''}
+      </div>`).join(''):`<div class="empty"><div class="empty-ico">💌</div><div class="empty-t">Belum ada diary</div><div class="empty-s">Tuliskan perasaan & perjalananmu!</div></div>`}
+  </div>`;
+}
+
+function openAddDiary(){
+  openModal(`<h2 class="modal-t">💌 Diary Hari Ini</h2>
+    <div style="font-size:11px;color:var(--c3);margin-bottom:13px">${fmtDate()}</div>
+    <div class="modal-sec"><label>Perasaan hari ini</label>
+      <div class="mood-grid">${MOODS.map((m,i)=>`<div class="mood-op ${i===1?'sel':''}" onclick="pickMood(this)"><span class="me">${m.e}</span><span class="mn">${m.n}</span></div>`).join('')}</div>
+    </div>
+    <div class="modal-sec"><label>Judul</label><input class="modal-inp" id="mDt" placeholder="Hari ini aku..."/></div>
+    <div class="modal-sec"><label>Cerita</label><textarea class="modal-inp" id="mDc" style="min-height:110px" placeholder="Ceritakan harimu..."></textarea></div>
+    <div class="modal-sec"><label>Tags (pisah koma)</label><input class="modal-inp" id="mDtag" placeholder="belajar, SNBT, semangat..."/></div>
+    <div class="modal-btns"><button class="btn-mc">Batal</button><button class="btn-ms">💾 Simpan</button></div>`,
+  ()=>{
+    const title=$('mDt').value.trim(),content=$('mDc').value.trim();
+    const tags=$('mDtag').value.split(',').map(t=>t.trim()).filter(Boolean);
+    const moodEl=document.querySelector('.mood-op.sel .me');
+    const mood=moodEl?moodEl.textContent:'😊';
+    if(!content)return toast('Cerita kosong!','err');
+    S.diary.push({id:uid(),title,content,tags,mood,date:fmtDate()});persist('diary');
+    closeModal();renderDiary();toast('Diary tersimpan! 💌','ok');
+  });
+}
+window.openAddDiary=openAddDiary;
+
+function openDiaryDetail(id){
+  const d=S.diary.find(x=>x.id===id);if(!d)return;
+  openModal(`<div style="text-align:center;margin-bottom:14px"><div style="font-size:44px">${d.mood||'😊'}</div><div style="font-size:11px;color:var(--c3)">${d.date||''}</div></div>
+    <h2 class="modal-t" style="font-family:var(--fd);font-style:italic">${d.title||'Tanpa judul'}</h2>
+    <div style="font-size:13px;color:var(--c7);line-height:1.8;margin-bottom:14px">${(d.content||'').replace(/\n/g,'<br/>')}</div>
+    ${d.tags?.length?`<div class="diary-tags" style="margin-bottom:14px">${d.tags.map(t=>`<span class="badge badge-pink">#${t}</span>`).join('')}</div>`:''}
+    <div class="modal-btns"><button class="btn-mc">Tutup</button><button class="btn-ms" style="background:linear-gradient(90deg,#FFB3D1,var(--p4))" onclick="delDiary('${id}')">🗑️ Hapus</button></div>`);
+}
+window.openDiaryDetail=openDiaryDetail;
+window.delDiary=id=>{if(!confirm('Hapus?'))return;S.diary=S.diary.filter(d=>d.id!==id);persist('diary');closeModal();renderDiary();toast('Dihapus!');}
+window.pickMood=el=>{document.querySelectorAll('.mood-op').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');}
+window.setDF=f=>{S.diaryFilter=f;renderDiary();}
+
+// ══════════════════════════════════════
+//  MORE
+// ══════════════════════════════════════
+function renderMore(){
+  $('pageContent').innerHTML=`<div class="pw pe">
+    <div style="font-family:var(--fd);font-size:22px;color:var(--p6);font-style:italic;margin-bottom:18px">More Features 🌿</div>
+    <div class="more-grid">
+      <div class="more-card" onclick="showWishlist()"><div class="more-ico">⭐</div><div class="more-name">Wishlist</div><div class="more-desc">${S.wishlist.length} item</div></div>
+      <div class="more-card green" onclick="showFinance()"><div class="more-ico">💰</div><div class="more-name">Keuangan</div><div class="more-desc">Personal Finance</div></div>
+      <div class="more-card" onclick="showGoals()"><div class="more-ico">🎯</div><div class="more-name">Goals</div><div class="more-desc">${S.goals.length} goals</div></div>
+      <div class="more-card green" onclick="showStats()"><div class="more-ico">📊</div><div class="more-name">Statistik</div><div class="more-desc">Analisis belajar</div></div>
+      <div class="more-card" onclick="openSettings()" style="border-color:var(--p3)"><div class="more-ico">⚙️</div><div class="more-name">Pengaturan</div><div class="more-desc">Profil & konfigurasi</div></div>
+    </div>
+  </div>`;
+}
+
+// WISHLIST
+function showWishlist(){
+  const sorted=[...S.wishlist].sort((a,b)=>a.done-b.done);
+  $('pageContent').innerHTML=`<div class="pw pe">
+    <div class="back-hd"><button class="btn-back" onclick="renderMore()">←</button><span class="back-t">Wishlist ⭐</span></div>
+    <button class="btn-full pink" onclick="openAddWish()">+ Tambah Wishlist</button>
+    ${sorted.length?sorted.map(w=>`<div class="wish-item">
+      <div class="wish-chk ${w.done?'done':''}" onclick="toggleWish('${w.id}')"></div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:800;color:var(--c9);${w.done?'text-decoration:line-through;color:var(--c3)':''}">${w.name}</div>
+        <div style="font-size:11px;color:var(--c3)">${w.cat||'Umum'}${w.price?' • '+fmtRp(w.price):''}</div></div>
+      <span style="font-size:16px;cursor:pointer;color:var(--c3)" onclick="delWish('${w.id}')">🗑️</span>
+    </div>`).join(''):`<div class="empty"><div class="empty-ico">⭐</div><div class="empty-t">Wishlist kosong</div><div class="empty-s">Tambahkan impianmu!</div></div>`}
+  </div>`;
+}
+function openAddWish(){
+  openModal(`<h2 class="modal-t">⭐ Tambah Wishlist</h2>
+    <div class="modal-sec"><label>Nama Item</label><input class="modal-inp" id="mWn" placeholder="Buku TO, Sepatu..."/></div>
+    <div class="modal-sec"><label>Kategori</label><select class="modal-inp" id="mWc"><option>Belajar</option><option>Fashion</option><option>Makanan</option><option>Gadget</option><option>Liburan</option><option>Lainnya</option></select></div>
+    <div class="modal-sec"><label>Harga (opsional)</label><input class="modal-inp" id="mWp" type="number" placeholder="0"/></div>
+    <div class="modal-btns"><button class="btn-mc">Batal</button><button class="btn-ms">+ Tambah</button></div>`,
+  ()=>{
+    const name=$('mWn').value.trim(),cat=$('mWc').value,price=Number($('mWp').value||0);
+    if(!name)return toast('Nama kosong!','err');
+    S.wishlist.push({id:uid(),name,cat,price,done:false});persist('wishlist');
+    closeModal();showWishlist();toast('Wishlist ditambahkan! ⭐','ok');
+  });
+}
+window.openAddWish=openAddWish;
+window.showWishlist=showWishlist;
+window.toggleWish=id=>{const w=S.wishlist.find(x=>x.id===id);if(!w)return;w.done=!w.done;persist('wishlist');showWishlist();if(w.done)toast('Wishlist tercapai! 🎉','ok');}
+window.delWish=id=>{if(!confirm('Hapus?'))return;S.wishlist=S.wishlist.filter(w=>w.id!==id);persist('wishlist');showWishlist();toast('Dihapus!');}
+
+// FINANCE
+function showFinance(){
+  const txns=S.finance.txns||[];
+  const inc=txns.filter(t=>t.type==='in').reduce((a,b)=>a+b.amt,0);
+  const exp=txns.filter(t=>t.type==='out').reduce((a,b)=>a+b.amt,0);
+  $('pageContent').innerHTML=`<div class="pw pe">
+    <div class="back-hd"><button class="btn-back" onclick="renderMore()">←</button><span class="back-t green">Keuangan 💰</span></div>
+    <div class="bal-card">
+      <div style="font-size:12px;opacity:.8;margin-bottom:3px">💳 Total Saldo</div>
+      <div style="font-size:34px;font-weight:900;font-variant-numeric:tabular-nums">${fmtRp(inc-exp)}</div>
+      <div class="bal-row">
+        <div class="bal-mini"><div style="font-size:10px;opacity:.8;margin-bottom:2px">📈 Pemasukan</div><div style="font-size:16px;font-weight:900">${fmtRp(inc)}</div></div>
+        <div class="bal-mini"><div style="font-size:10px;opacity:.8;margin-bottom:2px">📉 Pengeluaran</div><div style="font-size:16px;font-weight:900">${fmtRp(exp)}</div></div>
+      </div>
+    </div>
+    <button class="btn-full green" onclick="openAddTxn()">+ Tambah Transaksi</button>
+    ${[...txns].reverse().slice(0,30).map(t=>`<div class="txn-item">
+      <div class="txn-ico ${t.type==='in'?'txn-ic-in':'txn-ic-out'}">${t.type==='in'?'💸':'🛒'}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:800;color:var(--c9)">${t.name}</div><div style="font-size:10px;color:var(--c3)">${t.date||''} · ${t.cat||''}</div></div>
+      <div style="font-size:14px;font-weight:900;color:${t.type==='in'?'var(--g5)':'#DC2626'}">${t.type==='in'?'+':'-'}${fmtRp(t.amt)}</div>
+    </div>`).join('')||`<div class="empty"><div class="empty-ico">💰</div><div class="empty-t">Belum ada transaksi</div></div>`}
+  </div>`;
+}
+function openAddTxn(){
+  openModal(`<h2 class="modal-t">💳 Tambah Transaksi</h2>
+    <div class="modal-sec"><label>Jenis</label><select class="modal-inp" id="mTxt"><option value="out">💸 Pengeluaran</option><option value="in">📈 Pemasukan</option></select></div>
+    <div class="modal-sec"><label>Nama</label><input class="modal-inp" id="mTxn" placeholder="Beli buku TO..."/></div>
+    <div class="modal-sec"><label>Nominal (Rp)</label><input class="modal-inp" id="mTxa" type="number" placeholder="0"/></div>
+    <div class="modal-sec"><label>Kategori</label><select class="modal-inp" id="mTxc"><option>Belajar</option><option>Makanan</option><option>Transport</option><option>Hiburan</option><option>Lainnya</option></select></div>
+    <div class="modal-btns"><button class="btn-mc">Batal</button><button class="btn-ms">+ Simpan</button></div>`,
+  ()=>{
+    const type=$('mTxt').value,name=$('mTxn').value.trim(),amt=Number($('mTxa').value||0),cat=$('mTxc').value;
+    if(!name||!amt)return toast('Isi semua field!','err');
+    if(!S.finance.txns)S.finance.txns=[];
+    S.finance.txns.push({id:uid(),type,name,amt,cat,date:fmtDate()});persist('finance');
+    closeModal();showFinance();toast('Tersimpan! 💰','ok');
+  });
+}
+window.showFinance=showFinance;window.openAddTxn=openAddTxn;
+
+// GOALS
+function showGoals(){
+  $('pageContent').innerHTML=`<div class="pw pe">
+    <div class="back-hd"><button class="btn-back" onclick="renderMore()">←</button><span class="back-t">Goals 🎯</span></div>
+    <button class="btn-full pink" onclick="openAddGoal()">+ Tambah Goal</button>
+    ${S.goals.length?S.goals.map(g=>{const pct=Math.min(100,Math.round(((g.cur||0)/(g.tg||1))*100));
+      return`<div class="goal-card">
+        <div class="goal-hd"><div class="goal-t">${g.title}</div>
+          <div style="display:flex;gap:5px;align-items:center"><span style="font-size:22px">${g.ico||'🎯'}</span>
+          <button onclick="delGoal('${g.id}')" style="border:none;background:none;cursor:pointer;color:var(--c3);font-size:14px">🗑️</button></div>
+        </div>
+        <div style="font-size:11px;color:var(--c3);margin-bottom:7px">📅 ${g.dl||'Belum ditentukan'}</div>
+        <div style="font-size:12px;color:var(--c5);margin-bottom:7px;line-height:1.5">${g.desc||''}</div>
+        <div class="pb-wrap" style="height:9px"><div class="pb-fill pb-green" style="width:${pct}%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--c5);font-weight:700;margin-top:4px;margin-bottom:9px">
+          <span>${g.cur||0} / ${g.tg||0} ${g.unit||''}</span><span>${pct}%</span>
+        </div>
+        <div style="display:flex;gap:7px">
+          <input type="number" class="modal-inp" id="gp_${g.id}" value="${g.cur||0}" style="flex:1;padding:8px 10px;font-size:13px"/>
+          <button onclick="updateGoal('${g.id}')" style="padding:8px 13px;background:var(--g4);border:none;border-radius:12px;color:white;font-weight:900;font-size:11px;cursor:pointer">Update</button>
+        </div>
+      </div>`;}).join(''):`<div class="empty"><div class="empty-ico">🎯</div><div class="empty-t">Belum ada goals</div><div class="empty-s">Tetapkan impian dan targetmu!</div></div>`}
+  </div>`;
+}
+const GOAL_ICOS=['🎯','📚','💪','🌟','✨','🏆','💕','🌸','🎓','💡'];
+function openAddGoal(){
+  openModal(`<h2 class="modal-t">🎯 Tambah Goal</h2>
+    <div class="modal-sec"><label>Pilih Ikon</label>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px">
+        ${GOAL_ICOS.map((e,i)=>`<span data-gi="${e}" onclick="pickGoalIco(this)" style="font-size:22px;cursor:pointer;padding:6px;border-radius:8px;border:2px solid ${i===0?'var(--p4)':'var(--c2)'};${i===0?'background:var(--p1)':''}">${e}</span>`).join('')}
+      </div>
+    </div>
+    <div class="modal-sec"><label>Judul Goal</label><input class="modal-inp" id="mGt" placeholder="Skor PU 800..."/></div>
+    <div class="modal-sec"><label>Deskripsi</label><textarea class="modal-inp" id="mGd" placeholder="Jelaskan goalmu..."></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <div class="modal-sec"><label>Target</label><input class="modal-inp" id="mGtg" type="number" placeholder="100" style="padding:9px"/></div>
+      <div class="modal-sec"><label>Satuan</label><input class="modal-inp" id="mGu" placeholder="soal" style="padding:9px"/></div>
+      <div class="modal-sec"><label>Deadline</label><input class="modal-inp" id="mGdl" type="date" style="padding:9px"/></div>
+    </div>
+    <div class="modal-btns"><button class="btn-mc">Batal</button><button class="btn-ms">+ Tambah</button></div>`,
+  ()=>{
+    const title=$('mGt').value.trim();if(!title)return toast('Judul kosong!','err');
+    const el=document.querySelector('[data-gi][style*="var(--p4)"]');
+    S.goals.push({id:uid(),title,desc:$('mGd').value.trim(),tg:Number($('mGtg').value||0),unit:$('mGu').value.trim(),dl:$('mGdl').value,ico:el?el.dataset.gi:'🎯',cur:0});
+    persist('goals');closeModal();showGoals();toast('Goal ditambahkan! 🎯','ok');
+  });
+}
+window.pickGoalIco=el=>{document.querySelectorAll('[data-gi]').forEach(e=>{e.style.borderColor='var(--c2)';e.style.background='';});el.style.borderColor='var(--p4)';el.style.background='var(--p1)';}
+window.updateGoal=id=>{const g=S.goals.find(x=>x.id===id);if(!g)return;const v=Number($(`gp_${id}`)?.value||0);g.cur=v;persist('goals');showGoals();toast(v>=g.tg?'🏆 Goal tercapai!':'Progress diperbarui!',v>=g.tg?'ok':'');}
+window.delGoal=id=>{if(!confirm('Hapus?'))return;S.goals=S.goals.filter(g=>g.id!==id);persist('goals');showGoals();toast('Dihapus!');}
+window.showGoals=showGoals;window.openAddGoal=openAddGoal;
+
+// STATS
+function showStats(){
+  const totSec=S.studyLog.reduce((a,b)=>a+b.sec,0);
+  const allT=Object.values(S.topics).flat();
+  const bestTO=S.tryouts.length?Math.max(...S.tryouts.map(t=>t.total||0)):0;
+  const maxSc=S.config?.maxScore||200;
+  const maxSec=Math.max(...SUBTES.map(s=>S.studyLog.filter(l=>l.sid===s.id).reduce((a,b)=>a+b.sec,0)),1);
+  $('pageContent').innerHTML=`<div class="pw pe">
+    <div class="back-hd"><button class="btn-back" onclick="renderMore()">←</button><span class="back-t">Statistik 📊</span></div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-ico">⏱️</div><div class="stat-n">${Math.floor(totSec/3600)}</div><div class="stat-l">Jam Belajar</div></div>
+      <div class="stat-card green"><div class="stat-ico">✅</div><div class="stat-n">${allT.filter(t=>t.status==='selesai').length}</div><div class="stat-l">Topik Selesai</div></div>
+      <div class="stat-card"><div class="stat-ico">📝</div><div class="stat-n">${S.tryouts.length}</div><div class="stat-l">Try Out</div></div>
+      <div class="stat-card green"><div class="stat-ico">🏆</div><div class="stat-n">${bestTO}</div><div class="stat-l">Skor Terbaik</div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="section-t" style="margin-bottom:12px">⏱️ Waktu Belajar Per Subtes</div>
+      ${SUBTES.map(s=>{const sec=S.studyLog.filter(l=>l.sid===s.id).reduce((a,b)=>a+b.sec,0);
+        return`<div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--c7);margin-bottom:4px"><span>${s.ico} ${s.short}</span><span>${Math.floor(sec/3600)}j ${Math.floor((sec%3600)/60)}m</span></div>
+          <div class="pb-wrap" style="height:7px"><div class="pb-fill" style="width:${Math.round(sec/maxSec*100)}%;background:${s.color}"></div></div>
+        </div>`;}).join('')}
+    </div>
+    <div class="card">
+      <div class="section-t" style="margin-bottom:4px">📊 Skor Per Subtes (TO Terakhir)</div>
+      <div style="font-size:11px;color:var(--c5);margin-bottom:12px">${S.tryouts.length?`Berdasarkan: ${[...S.tryouts].slice(-1)[0].name}`:'Belum ada data TO'}</div>
+      ${S.tryouts.length?SUBTES.map(s=>{
+        const lastTO=[...S.tryouts].slice(-1)[0];
+        const sc=lastTO['sc_'+s.id]||0;
+        const toMaxSc=lastTO.maxScore||maxSc;
+        const pct=Math.min(100,Math.round(sc/toMaxSc*100));
+        return`<div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--c7);margin-bottom:4px"><span>${s.ico} ${s.short}</span><span style="color:${s.color}">${sc} / ${toMaxSc}</span></div>
+          <div class="pb-wrap" style="height:7px"><div class="pb-fill" style="width:${pct}%;background:${s.color}"></div></div>
+        </div>`;}).join(''):`<div class="empty" style="padding:10px 0"><div class="empty-ico" style="font-size:28px">📝</div><div class="empty-t">Belum ada try out</div></div>`}
+    </div>
+  </div>`;
+}
+window.showStats=showStats;window.renderMore=renderMore;
+</script>
+</body>
+</html>
